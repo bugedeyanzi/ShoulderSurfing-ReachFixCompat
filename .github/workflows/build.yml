@@ -1,6 +1,8 @@
 name: Build
 
 on:
+  push:
+    branches: [ main ]
   workflow_dispatch:
 
 permissions:
@@ -13,7 +15,16 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Probe
+
+      - name: List repository files
         run: |
-          echo "workflow write permission OK"
-          find . -type f | head -20
+          echo "=== workflow write permission OK ==="
+          find . -path ./.git -prune -o -type f -print | head -20
+
+      - name: Show java availability
+        run: |
+          java -version || true
+
+      - name: Show gradle wrapper version
+        run: |
+          cat gradle/wrapper/gradle-wrapper.properties

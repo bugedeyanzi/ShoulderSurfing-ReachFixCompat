@@ -1,2 +1,289 @@
-# ShoulderSurfing-ReachFixCompat
-Fix crosshair misalignment between Shoulder Surfing Reloaded and Reach Fix on MC 1.12.2 / Cleanroom
+# ShoulderSurfing ReachFix Compat
+
+<a id="top"></a>
+
+修复 **Shoulder Surfing Reloaded**（越肩视角重制）与 **Reach Fix**（触及范围修正）同时安装时，屏幕准星指向与实际交互位置对不上的问题。
+
+[中文](#chinese) · [English](#english)
+
+---
+
+> ### 当前状态 / Status
+>
+> | | |
+> |---|---|
+> | 编译 | ✅ 通过（GitHub Actions，BUILD SUCCESSFUL） |
+> | 实机测试 | ❌ **尚未进行** |
+> | 适用版本 | Minecraft 1.12.2 + Cleanroom 0.7.14-alpha |
+>
+> **本 mod 由 AI 辅助开发。** 详见下方 [声明](#ai-assistance)。
+>
+> **This mod was developed with AI assistance.** See the [disclosure section](#ai-assistance-english) below.
+
+---
+
+<a id="chinese"></a>
+
+# 中文
+
+## 一、这个 mod 解决什么问题
+
+装了两个 mod 之后会出现这样的现象：
+
+- 屏幕正中的准星指着一个方块，按左键，碎掉的是旁边另一个方块
+- 准星对着生物，打不到；打到的却是侧后方另一只
+- 肩位偏移调得越大（摄像机离角色越远），偏得越离谱
+- 切回第一人称完全正常
+
+## 二、为什么会这样
+
+**Reach Fix（触及范围修正）** 用 ASM 改写了原版的 `EntityRenderer#getMouseOver` / `func_78473_a`——在新方法里插入一条无条件 `return`，原版方法体一条都不执行。原版的射线检测被整个替换成它自己算的：
+
+```java
+Vec3d start = viewEntity.getPositionEyes(partialTicks);   // 射线起点：眼睛
+Vec3d look  = viewEntity.getLook(partialTicks);
+```
+
+**Shoulder Surfing Reloaded（越肩视角重制）** 把摄像机从头部挪到了肩膀后面。屏幕准星画在屏幕中央，代表的是**摄像机**朝向；而 Reach Fix 的射线起点还是**眼睛**。
+
+两个点错开，就出现了「看到的」和「打到的」不是同一个东西。
+
+## 三、这个 mod 怎么做
+
+用 Mixin 注入 Reach Fix 的 `EntityRendererHook#pointedObject` 方法：
+
+```java
+@Mixin(value = EntityRendererHook.class, remap = false)
+public class EntityRendererHookMixin {
+    @Inject(method = "pointedObject", at = @At("HEAD"), cancellable = true)
+    private static void shoulderfix$pointedObject(..., CallbackInfoReturnable<RayTraceResult> cir) {
+        // 越肩视角开启时，用它的射线参数重算
+    }
+}
+```
+
+判断逻辑：
+
+| 条件 | 行为 |
+|---|---|
+| 越肩视角已开启（`ShoulderInstance.doShoulderSurfing()` 为真） | 用 Shoulder Surfing 自己算好的参数重算射线 |
+| 未开启 | 走 Reach Fix 原逻辑，一行不改 |
+
+越肩视角开启时，射线这样算：
+
+```java
+ShoulderLook look = ShoulderHelper.shoulderSurfingLook(viewEntity, partialTicks, maxReach * maxReach);
+
+Vec3d start = viewEntity.getPositionEyes(partialTicks).add(look.headOffset());  // 眼睛 + 纵向头部偏移
+Vec3d end   = look.traceEndPos();                                              // 越肩视角算好的终点
+```
+
+关键点：**起点不是摄像机位置**。Shoulder Surfing 的 `headOffset()` 只保留纵向分量，横向的肩位移由 `traceEndPos()` 承担。直接拿摄像机坐标当起点会算错，这一点在开发过程中推翻过一版实现。
+
+剩下的实体射线沿用 Reach Fix 的 `getInteractionBoundingBox` / `calculateIntercept` 逻辑，只把起点终点换掉，保证判定标准和原版一致。
+
+## 四、前置
+
+| 必需 | 版本 | 说明 |
+|---|---|---|
+| **Reach Fix**（触及范围修正） | 1.12.2-1.1.3 | 不装会 `NoClassDefFoundError` |
+| **Shoulder Surfing Reloaded**（越肩视角重制） | 1.12.2-2.9.6 | 同上 |
+
+**不需要 MixinBooter（Mixin 引导器）。** 本 mod 的 mixin 配置写在 `MANIFEST.MF` 的 `MixinConfigs` 里，Cleanroom 自带的 cleanmix 会读取。
+
+## 五、安装
+
+1. 把 `shoulderfix-<版本>.jar` 放进 `mods` 文件夹
+2. 确保上面两个前置也在
+3. 启动游戏
+
+没有配置文件，没有 GUI，没有按键绑定。装上即生效。
+
+## 六、已知限制
+
+| 项 | 状态 |
+|---|---|
+| 实机测试 | **没有做过**。只知道编译通过 |
+| 准星是否真能对齐 | 推理上应该对，没有实机证据 |
+| 只针对上面两个具体版本 | 换版本不保证能用 |
+| 服务端距离校验 | 没有验证。单人测试测不出这个 |
+| 普通 Forge 兼容性 | 未验证，只在 Cleanroom 上构建过 |
+| Gradle 的 FormatJ 检查 | 4 个文件格式不合规，构建时跳过了 |
+
+## 七、构建
+
+```bash
+./gradlew build
+```
+
+需要 JDK 25 编译，JDK 8 跑 `reobfJar`。CI 配置见 `.github/workflows/build.yml`。
+
+产物在 `build/libs/`，装进游戏的是**不带 `-mcp` / `-sources` / `-javadoc` 后缀**的那个。
+
+## 八、许可证
+
+GPL-3.0。第三方依赖的许可声明见 [THIRD-PARTY.md](THIRD-PARTY.md)。
+
+Reach Fix 与 Shoulder Surfing Reloaded 均为 MIT 许可，与 GPL-3.0 兼容。
+
+---
+
+<a id="ai-assistance"></a>
+
+## 声明：本 mod 由 AI 辅助开发
+
+**本 mod 由 AI 辅助开发。**
+
+具体分工：
+
+| 环节 | 由谁完成 |
+|---|---|
+| 需求定义、问题定位方向、方案取舍 | 项目作者 |
+| 查阅两个依赖 mod 的字节码与源码、推导 API 签名 | AI 助手 |
+| Java 代码编写、Mixin 配置、Gradle 构建脚本、CI 工作流 | AI 助手 |
+| 代码调试（4 次构建失败的全部修复） | AI 助手 |
+| 文档撰写 | AI 助手 |
+| 最终验证与验收 | 项目作者 |
+
+需要说明的是：
+
+- 文中所有关于 Reach Fix 与 Shoulder Surfing 内部行为的结论，均来自对 jar 字节码的反编译与对公开源码的查阅，不是推测
+- 所有 API 签名都经过实际编译验证——能编译通过即说明签名正确
+- **但游戏内行为尚未验证**。编译通过不等于功能正确，请不要把本文档描述的效果当作既成事实
+
+如果你认为 AI 辅助开发的代码不适合进入你的整合包，这是合理的判断，本项目不对此做任何辩解。
+
+---
+
+<a id="english"></a>
+
+# English
+
+> **This mod was developed with AI assistance.** Full disclosure at the [end of this section](#ai-assistance-english).
+
+## 1. What this mod fixes
+
+With both mods installed, you get this:
+
+- You aim the crosshair at a block, click, and a different block breaks
+- You aim at a mob, miss it, and hit a different one behind you
+- The larger the shoulder offset, the worse the misalignment
+- Switching back to first person fixes everything
+
+## 2. Why it happens
+
+**Reach Fix** rewrites vanilla `EntityRenderer#getMouseOver` / `func_78473_a` with ASM — it injects an unconditional `return` at the head of the method, so none of the vanilla body ever runs. The raycast is replaced entirely by its own:
+
+```java
+Vec3d start = viewEntity.getPositionEyes(partialTicks);   // ray origin: the eyes
+Vec3d look  = viewEntity.getLook(partialTicks);
+```
+
+**Shoulder Surfing Reloaded** moves the camera from the head to over the shoulder. The crosshair is drawn at screen center, which represents the **camera** direction — but Reach Fix still casts the ray from the **eyes**.
+
+The two points no longer coincide, so what you see and what you hit are different things.
+
+## 3. How this mod works
+
+A Mixin is injected into Reach Fix's `EntityRendererHook#pointedObject`:
+
+```java
+@Mixin(value = EntityRendererHook.class, remap = false)
+public class EntityRendererHookMixin {
+    @Inject(method = "pointedObject", at = @At("HEAD"), cancellable = true)
+    private static void shoulderfix$pointedObject(..., CallbackInfoReturnable<RayTraceResult> cir) {
+        // recompute using Shoulder Surfing's own ray parameters
+    }
+}
+```
+
+Behaviour:
+
+| Condition | What happens |
+|---|---|
+| Shoulder surfing is active (`ShoulderInstance.doShoulderSurfing()` returns true) | The ray is recomputed from Shoulder Surfing's own values |
+| Otherwise | Falls through to the unmodified Reach Fix logic |
+
+When shoulder surfing is active:
+
+```java
+ShoulderLook look = ShoulderHelper.shoulderSurfingLook(viewEntity, partialTicks, maxReach * maxReach);
+
+Vec3d start = viewEntity.getPositionEyes(partialTicks).add(look.headOffset());  // eyes + vertical head offset
+Vec3d end   = look.traceEndPos();                                              // endpoint from Shoulder Surfing
+```
+
+The important detail: **the origin is not the camera position.** `headOffset()` carries only the vertical component; the lateral shoulder displacement is already baked into `traceEndPos()`. Using the camera position as the origin produces wrong results — an earlier implementation did exactly that and had to be rewritten.
+
+Entity raycasting reuses Reach Fix's `getInteractionBoundingBox` / `calculateIntercept` path, with only the origin and endpoint substituted, so reach thresholds stay identical to vanilla.
+
+## 4. Requirements
+
+| Required | Version | Notes |
+|---|---|---|
+| **Reach Fix** | 1.12.2-1.1.3 | Missing it causes `NoClassDefFoundError` |
+| **Shoulder Surfing Reloaded** | 1.12.2-2.9.6 | Same |
+
+**MixinBooter is not required.** The mixin config is declared in `MANIFEST.MF` under `MixinConfigs`, which Cleanroom's built-in cleanmix picks up directly.
+
+## 5. Installation
+
+1. Drop `shoulderfix-<version>.jar` into your `mods` folder
+2. Make sure both dependencies above are present
+3. Launch
+
+No config file, no GUI, no keybind. It just works — or at least, it is supposed to.
+
+## 6. Known limitations
+
+| Item | Status |
+|---|---|
+| In-game testing | **Not done.** Only verified to compile |
+| Whether the crosshair actually lines up | Should be correct by reasoning; no empirical evidence yet |
+| Version range | Built against the two exact versions above; others untested |
+| Server-side distance checks | Unverified. Single-player testing cannot surface this |
+| Plain Forge compatibility | Unverified; only built on Cleanroom |
+| Gradle FormatJ check | 4 files were unformatted; the check is skipped in CI |
+
+## 7. Building
+
+```bash
+./gradlew build
+```
+
+JDK 25 to compile, JDK 8 for the `reobfJar` step. See `.github/workflows/build.yml`.
+
+Output lands in `build/libs/`. Ship the jar **without** the `-mcp` / `-sources` / `-javadoc` suffix.
+
+## 8. License
+
+GPL-3.0. Third-party notices are in [THIRD-PARTY.md](THIRD-PARTY.md).
+
+Reach Fix and Shoulder Surfing Reloaded are both MIT-licensed, which is compatible with GPL-3.0.
+
+---
+
+<a id="ai-assistance-english"></a>
+
+## AI assistance disclosure
+
+**This mod was developed with AI assistance.**
+
+Division of work:
+
+| Stage | Done by |
+|---|---|
+| Requirements, problem framing, design decisions | The project author |
+| Reading the two dependency mods' bytecode and sources, deriving API signatures | AI assistant |
+| Java code, Mixin config, Gradle build scripts, CI workflow | AI assistant |
+| Debugging (all four build failures) | AI assistant |
+| Documentation | AI assistant |
+| Final verification and acceptance | The project author |
+
+To be clear:
+
+- Every claim about the internals of Reach Fix and Shoulder Surfing comes from decompiled bytecode and public source code, not guesswork
+- Every API signature was validated by actually compiling against the libraries
+- **In-game behaviour has not been verified.** Compiling is not the same as working. Do not treat anything here as a confirmed result
+
+If you consider AI-assisted code unsuitable for your modpack, that is a reasonable position, and this project makes no argument against it.

@@ -4,13 +4,20 @@ This project compiles against two MIT-licensed mods. Neither jar is bundled
 into the built artifact: they are declared as `compileOnly` in `build.gradle`,
 so the output jar contains only this project's own classes.
 
+**One file contains code ported from Reach Fix**, not merely API calls. See the
+"Derived code" section below. Both licenses require the copyright notice and
+permission notice to be included in all copies or substantial portions of the
+software; the full MIT text of each project is reproduced at the end of this
+document.
+
 ## Shoulder Surfing Reloaded
 
 - Source: https://github.com/Exopandora/ShoulderSurfing
 - License: MIT License (Copyright (c) Exopandora)
 - File used: `libs/ShoulderSurfing-1.12.2-2.9.6.jar`
 - Used for: `ShoulderHelper.shoulderSurfingLook`, `ShoulderHelper.ShoulderLook`,
-  `ShoulderInstance.doShoulderSurfing` at compile time.
+  `ShoulderInstance.doShoulderSurfing` at compile time. API calls only; no code
+  is copied from this project.
 
 ## Reach Fix
 
@@ -21,9 +28,36 @@ so the output jar contains only this project's own classes.
   `ReachFixUtil.getBlockReach` / `getEntityReach`, `BoundingBoxUtil`, and
   `ReachFixConfig.forceInteractionInsideVehicles`.
 
-Both licenses require the copyright notice and permission notice to be included
-in all copies or substantial portions of the software. The full MIT text of each
-project is reproduced below.
+### Derived code
+
+`src/main/java/com/bugedeyanzi/shoulderfix/EntityRayTrace.java` is a port of
+`EntityRendererHook#getPointedEntity` from Reach Fix - a private method of
+roughly 60 lines. It is private, so it can neither be injected nor called from
+outside; the copy exists so that the ray origin and endpoint can be substituted.
+
+Reproduced from the original: the entity selection predicate
+(`EntitySelectors.NOT_SPECTATING`, `canBeCollidedWith`), the
+`BoundingBoxUtil.getInteractionBoundingBox` lookup, the rider-interaction skip
+combined with the `forceInteractionInsideVehicles` branch, the
+`AABB.calculateIntercept` distance comparison, and the final
+`RayTraceResult(entity, hitVec)` construction.
+
+One deliberate difference: the "camera is inside the hitbox" test is evaluated
+against the unmodified eye position rather than the offset ray origin. Using the
+offset origin there would make the shoulder camera appear to stand inside nearby
+entities and report them as pointed at even when the crosshair is elsewhere.
+
+This constitutes a substantial portion of the original work. Attribution:
+Copyright (c) 2021 Meldexun, MIT License. The full permission notice is
+reproduced below.
+
+## Runtime dependencies (not redistributed)
+
+- Cleanroom Loader 0.7.14-alpha - LGPL-3.0
+- Minecraft 1.12.2 / MinecraftForge - Mojang / Forge licenses
+- Gradle 9.8.1 - Apache-2.0
+
+## Licenses
 
 ### MIT License (Shoulder Surfing Reloaded)
 
@@ -76,9 +110,3 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
-
-## Runtime dependencies (not redistributed)
-
-- Cleanroom Loader 0.7.14-alpha - LGPL-3.0
-- Minecraft 1.12.2 / MinecraftForge - Mojang / Forge licenses
-- Gradle 9.8.1 - Apache-2.0

@@ -22,12 +22,18 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          # Cleanroom Versioning v3 derives project.version from Git tags,
+          # so it needs the full history and all tags.
+          fetch-depth: 0
+          fetch-tags: true
 
       - name: Show toolchain
         run: |
           java -version
-          echo "---"
-          cat gradle/wrapper/gradle-wrapper.properties
+          echo "--- git describe ---"
+          git describe --tags --always || true
+          git tag --list | head -20
 
       - name: Cache Gradle
         uses: actions/cache@v4
@@ -42,9 +48,11 @@ jobs:
       - name: Grant execute permission
         run: chmod +x gradlew
 
+      - name: Print derived version
+        run: ./gradlew -q printVersion || true
+
       - name: Build
-        run: ./gradlew build --stacktrace --info
-        continue-on-error: false
+        run: ./gradlew build --stacktrace
 
       - name: List build output
         if: always()
@@ -59,13 +67,3 @@ jobs:
           name: shoulderfix-jar
           path: build/libs/*.jar
           if-no-files-found: warn
-
-      - name: Upload logs
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: build-logs
-          path: |
-            build/reports/**
-            build/tmp/**/*.log
-          if-no-files-found: ignore

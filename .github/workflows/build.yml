@@ -14,8 +14,6 @@ concurrency:
 
 jobs:
   build:
-    # ubuntu-latest already ships Temurin 25 (verified: 25.0.5.1+2-LTS),
-    # which matches conventions.javaMajor = 25. No setup-java needed.
     runs-on: ubuntu-latest
     timeout-minutes: 40
 
@@ -23,17 +21,32 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          # Cleanroom Versioning v3 derives project.version from Git tags,
-          # so it needs the full history and all tags.
+          # Cleanroom Versioning v3 derives project.version from git tags.
           fetch-depth: 0
           fetch-tags: true
+
+      # reobfJar runs the Forge renamer, which requests a Java 8 toolchain.
+      # ubuntu-latest ships only 25, so install 8 explicitly.
+      - name: Set up JDK 8 (reobf toolchain)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '8'
+
+      - name: Set up JDK 25 (Gradle launcher)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
 
       - name: Show toolchain
         run: |
           java -version
-          echo "--- git describe ---"
+          echo "--- JDK 8 ---"
+          echo "JAVA_HOME_8_X64=$JAVA_HOME_8_X64"
+          "$JAVA_HOME_8_X64/bin/java" -version || true
+          echo "--- git ---"
           git describe --tags --always || true
-          git tag --list | head -20
 
       - name: Cache Gradle
         uses: actions/cache@v4
@@ -41,18 +54,15 @@ jobs:
           path: |
             ~/.gradle/caches
             ~/.gradle/wrapper
-          key: gradle-${{ runner.os }}-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties', 'build.gradle', 'gradle.properties') }}
+          key: gradle-${{ runner.os }}-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties') }}
           restore-keys: |
             gradle-${{ runner.os }}-
 
       - name: Grant execute permission
         run: chmod +x gradlew
 
-      - name: Print derived version
-        run: ./gradlew -q printVersion || true
-
       - name: Build
-        run: ./gradlew build --stacktrace
+        run: ./gradlew build --stacktrace -Dorg.gradle.java.installations.paths="$JAVA_HOME_8_X64"
 
       - name: List build output
         if: always()

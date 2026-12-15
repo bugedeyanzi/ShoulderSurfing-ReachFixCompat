@@ -1,6 +1,15 @@
 # ShoulderSurfing ReachFix Compat
 
-<a id="top"></a>
+> [!WARNING]
+> **这个 mod 还没有在游戏里测试过。**
+> 目前只验证了能编译通过。能不能启动、能不能真的修好准星错位、会不会崩溃，全都不知道。
+> 请不要装进你正在玩的存档，除非你接受它可能完全不起作用、甚至带来新问题的风险。
+>
+> **This mod has not been tested in-game.**
+> Compiling is the only thing that has been verified. Whether it launches, whether it actually
+> fixes the misalignment, whether it crashes - none of that is known.
+> Do not install it into a save you care about unless you accept that it may do nothing at all,
+> or make things worse.
 
 修复 **Shoulder Surfing Reloaded**（越肩视角重制）与 **Reach Fix**（触及范围修正）同时安装时，屏幕准星指向与实际交互位置对不上的问题。
 
@@ -14,6 +23,7 @@
 > |---|---|
 > | 编译 | ✅ 通过（GitHub Actions，BUILD SUCCESSFUL） |
 > | 实机测试 | ❌ **尚未进行** |
+> | 代码审查 | ❌ 未做 |
 > | 适用版本 | Minecraft 1.12.2 + Cleanroom 0.7.14-alpha |
 >
 > **本 mod 由 AI 辅助开发。** 详见下方 [声明](#ai-assistance)。
@@ -80,7 +90,7 @@ Vec3d end   = look.traceEndPos();                                              /
 
 关键点：**起点不是摄像机位置**。Shoulder Surfing 的 `headOffset()` 只保留纵向分量，横向的肩位移由 `traceEndPos()` 承担。直接拿摄像机坐标当起点会算错，这一点在开发过程中推翻过一版实现。
 
-剩下的实体射线沿用 Reach Fix 的 `getInteractionBoundingBox` / `calculateIntercept` 逻辑，只把起点终点换掉，保证判定标准和原版一致。
+剩下的实体射线沿用 Reach Fix 的 `getInteractionBoundingBox` / `calculateIntercept` 逻辑（具体到代码层面是移植，见 [THIRD-PARTY.md](THIRD-PARTY.md)），只把起点终点换掉，保证判定标准和原版一致。
 
 ## 四、前置
 
@@ -97,7 +107,7 @@ Vec3d end   = look.traceEndPos();                                              /
 2. 确保上面两个前置也在
 3. 启动游戏
 
-没有配置文件，没有 GUI，没有按键绑定。装上即生效。
+没有配置文件，没有 GUI，没有按键绑定。装上即生效——或者说，本该生效。
 
 ## 六、已知限制
 
@@ -124,7 +134,7 @@ Vec3d end   = look.traceEndPos();                                              /
 
 GPL-3.0。第三方依赖的许可声明见 [THIRD-PARTY.md](THIRD-PARTY.md)。
 
-Reach Fix 与 Shoulder Surfing Reloaded 均为 MIT 许可，与 GPL-3.0 兼容。
+Reach Fix 与 Shoulder Surfing Reloaded 均为 MIT 许可，与 GPL-3.0 兼容。本项目包含 Reach Fix 一个私有方法的移植实现，已在 THIRD-PARTY.md 中明确标注。
 
 ---
 
@@ -149,7 +159,8 @@ Reach Fix 与 Shoulder Surfing Reloaded 均为 MIT 许可，与 GPL-3.0 兼容�
 
 - 文中所有关于 Reach Fix 与 Shoulder Surfing 内部行为的结论，均来自对 jar 字节码的反编译与对公开源码的查阅，不是推测
 - 所有 API 签名都经过实际编译验证——能编译通过即说明签名正确
-- **但游戏内行为尚未验证**。编译通过不等于功能正确，请不要把本文档描述的效果当作既成事实
+- **但游戏内行为尚未验证。** 编译通过不等于功能正确，请不要把本文档描述的效果当作既成事实
+- 代码没有经过第三方审查
 
 如果你认为 AI 辅助开发的代码不适合进入你的整合包，这是合理的判断，本项目不对此做任何辩解。
 
@@ -158,6 +169,11 @@ Reach Fix 与 Shoulder Surfing Reloaded 均为 MIT 许可，与 GPL-3.0 兼容�
 <a id="english"></a>
 
 # English
+
+> [!WARNING]
+> **This mod has not been tested in-game.** The only verified property is that it compiles.
+> Whether it launches, fixes anything, or crashes is unknown. Do not install it into a save
+> you care about unless you accept that risk.
 
 > **This mod was developed with AI assistance.** Full disclosure at the [end of this section](#ai-assistance-english).
 
@@ -215,7 +231,7 @@ Vec3d end   = look.traceEndPos();                                              /
 
 The important detail: **the origin is not the camera position.** `headOffset()` carries only the vertical component; the lateral shoulder displacement is already baked into `traceEndPos()`. Using the camera position as the origin produces wrong results — an earlier implementation did exactly that and had to be rewritten.
 
-Entity raycasting reuses Reach Fix's `getInteractionBoundingBox` / `calculateIntercept` path, with only the origin and endpoint substituted, so reach thresholds stay identical to vanilla.
+Entity raycasting reuses Reach Fix's `getInteractionBoundingBox` / `calculateIntercept` path — at the code level this is a port, not a call, see [THIRD-PARTY.md](THIRD-PARTY.md) — with only the origin and endpoint substituted, so reach thresholds stay identical to vanilla.
 
 ## 4. Requirements
 
@@ -239,7 +255,8 @@ No config file, no GUI, no keybind. It just works — or at least, it is suppose
 | Item | Status |
 |---|---|
 | In-game testing | **Not done.** Only verified to compile |
-| Whether the crosshair actually lines up | Should be correct by reasoning; no empirical evidence yet |
+| Whether the crosshair actually lines up | Should be correct by reasoning; no empirical evidence |
+| Code review | Not performed by any third party |
 | Version range | Built against the two exact versions above; others untested |
 | Server-side distance checks | Unverified. Single-player testing cannot surface this |
 | Plain Forge compatibility | Unverified; only built on Cleanroom |
@@ -259,7 +276,7 @@ Output lands in `build/libs/`. Ship the jar **without** the `-mcp` / `-sources` 
 
 GPL-3.0. Third-party notices are in [THIRD-PARTY.md](THIRD-PARTY.md).
 
-Reach Fix and Shoulder Surfing Reloaded are both MIT-licensed, which is compatible with GPL-3.0.
+Reach Fix and Shoulder Surfing Reloaded are both MIT-licensed, which is compatible with GPL-3.0. This project contains a port of one private method from Reach Fix, marked explicitly in THIRD-PARTY.md.
 
 ---
 
@@ -285,5 +302,6 @@ To be clear:
 - Every claim about the internals of Reach Fix and Shoulder Surfing comes from decompiled bytecode and public source code, not guesswork
 - Every API signature was validated by actually compiling against the libraries
 - **In-game behaviour has not been verified.** Compiling is not the same as working. Do not treat anything here as a confirmed result
+- The code has not been reviewed by any third party
 
 If you consider AI-assisted code unsuitable for your modpack, that is a reasonable position, and this project makes no argument against it.

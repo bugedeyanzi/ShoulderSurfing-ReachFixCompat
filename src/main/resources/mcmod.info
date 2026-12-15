@@ -1,0 +1,14 @@
+[
+  {
+    "modid": "shoulderfix",
+    "name": "ShoulderSurfing ReachFix Compat",
+    "description": "Restores crosshair/interaction alignment between Shoulder Surfing Reloaded and Reach Fix.",
+    "version": "@{MOD_VERSION}",
+    "mcversion": "1.12.2",
+    "url": "https://github.com/bugedeyanzi/ShoulderSurfing-ReachFixCompat",
+    "authorList": ["bugedeyanzi"],
+    "credits": "Exopandora (Shoulder Surfing Reloaded), Meldexun (Reach Fix)",
+    "clientSideOnly": true,
+    "dependencies": []
+  }
+]

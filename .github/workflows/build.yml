@@ -8,23 +8,64 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  probe:
+  build:
+    # ubuntu-latest already ships Temurin 25 (verified: 25.0.5.1+2-LTS),
+    # which matches conventions.javaMajor = 25. No setup-java needed.
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 40
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: List repository files
+      - name: Show toolchain
         run: |
-          echo "=== workflow write permission OK ==="
-          find . -path ./.git -prune -o -type f -print | head -20
-
-      - name: Show java availability
-        run: |
-          java -version || true
-
-      - name: Show gradle wrapper version
-        run: |
+          java -version
+          echo "---"
           cat gradle/wrapper/gradle-wrapper.properties
+
+      - name: Cache Gradle
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties', 'build.gradle', 'gradle.properties') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-
+
+      - name: Grant execute permission
+        run: chmod +x gradlew
+
+      - name: Build
+        run: ./gradlew build --stacktrace --info
+        continue-on-error: false
+
+      - name: List build output
+        if: always()
+        run: |
+          echo "=== build/libs ==="
+          ls -la build/libs 2>/dev/null || echo "(no build/libs)"
+
+      - name: Upload jar
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shoulderfix-jar
+          path: build/libs/*.jar
+          if-no-files-found: warn
+
+      - name: Upload logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-logs
+          path: |
+            build/reports/**
+            build/tmp/**/*.log
+          if-no-files-found: ignore

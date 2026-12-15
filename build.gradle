@@ -1,0 +1,74 @@
+plugins {
+    id 'java'
+    id 'com.cleanroommc.cleanroomgradle'
+    id 'com.cleanroommc.conventions' version '1.4.0'
+}
+
+group = root_package
+
+base {
+    archivesName = mod_id
+}
+
+def accessTransformerNames = access_transformers.tokenize()
+
+repositories {
+    exclusiveContent {
+        forRepository {
+            maven {
+                name 'CleanroomMC'
+                url 'https://maven.cleanroommc.com'
+            }
+        }
+        filter {
+            includeGroup 'mezz'
+        }
+    }
+}
+
+dependencies {
+    implementation cleanroom.userdev(cleanroom_version) {
+        accessTransformers.from(accessTransformerNames.collect { "src/main/resources/META-INF/$it" })
+    }
+
+    // Compile-time only: never bundled into the output jar.
+    // ReachFix  (MIT, Copyright (c) 2021 Meldexun)
+    // ShoulderSurfing Reloaded (MIT, Copyright (c) Exopandora)
+    compileOnly files('libs/ReachFix-1.12.2-1.1.3.jar')
+    compileOnly files('libs/ShoulderSurfing-1.12.2-2.9.6.jar')
+}
+
+conventions {
+    if (mod_authors) {
+        author = mod_authors
+    }
+}
+
+cleanroom {
+    runs {
+        client {
+            configure {
+                username = minecraft_username
+            }
+        }
+        server {
+            configure {
+            }
+        }
+    }
+}
+
+tokenEnvoy {
+    set 'MOD_VERSION', project.version
+    set 'MOD_AUTHORS', mod_authors.tokenize(',')*.trim().join('", "')
+    set file('tokens.properties')
+}
+
+jar {
+    manifest {
+        attributes 'MixinConfigs': 'mixins.shoulderfix.json'
+        if (accessTransformerNames) {
+            attributes 'FMLAT': accessTransformerNames.join(' ')
+        }
+    }
+}

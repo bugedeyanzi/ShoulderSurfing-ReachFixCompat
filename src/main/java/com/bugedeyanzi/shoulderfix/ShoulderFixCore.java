@@ -20,22 +20,30 @@ import com.teamderpy.shouldersurfing.client.ShoulderInstance;
 /**
  * Rebuilds Reach Fix's trace from the shoulder-surfing origin.
  *
- * Reach Fix casts from {@code viewEntity.getPositionEyes()} (player eye) and
+ * <p>Reach Fix casts from {@code viewEntity.getPositionEyes()} (player eye) and
  * ends at {@code start + look * maxReach}. Shoulder Surfing's crosshair follows
- * the camera instead, and its own reference origin is
- * {@code eye + headOffset} (only the longitudinal component of the camera
- * offset is kept). We reproduce that so the crosshair and the interactable
- * block agree again.
+ * the camera instead, and its own reference origin is {@code eye + headOffset}
+ * (only the component of the camera offset perpendicular to the view direction
+ * is kept). We reproduce that so the crosshair and the interactable block agree.
  *
- * Distance is NOT decremented by the offset here: Shoulder Surfing's
+ * <p>This mirrors {@code ShoulderHelper.traceEntities} exactly: same origin, same
+ * endpoint, and the reach budget passed as a squared distance.
+ *
+ * <p>Distance is NOT decremented by the offset here: Shoulder Surfing's
  * {@code shoulderSurfingLook} already folds the head offset into the trace
- * length (see its limitPlayerReach handling). Subtracting again would shorten
- * the reach twice.
+ * length (its {@code limitPlayerReach} handling). Subtracting again would
+ * shorten the reach twice.
  */
 public final class ShoulderFixCore {
 
     /** Below this the camera is not offset, so we leave the original logic alone. */
     private static final double MIN_OFFSET = 0.05D;
+
+    /**
+     * One-shot flag. Reaching this code at all proves the mixin was applied --
+     * with {@code require = 0} an injection failure is otherwise silent.
+     */
+    private static boolean activated = false;
 
     /**
      * @return the trace result to use, or {@code null} to let Reach Fix run unchanged.
@@ -47,7 +55,9 @@ public final class ShoulderFixCore {
         if (mc == null || mc.player != player || mc.world != world) {
             return null;
         }
-        if (!ShoulderInstance.getInstance().doShoulderSurfing()) {
+
+        ShoulderInstance instance = ShoulderInstance.getInstance();
+        if (instance == null || !instance.doShoulderSurfing()) {
             return null;
         }
 
@@ -67,28 +77,38 @@ public final class ShoulderFixCore {
             return null;
         }
 
-        Vec3d start = eye.add(look.headOffset());
+        // Read the fields BEFORE adding: eye.add(null) would throw an NPE, so a
+        // null check placed after the add can never be reached.
+        Vec3d headOffset = look.headOffset();
         Vec3d end = look.traceEndPos();
-        if (start == null || end == null) {
+        if (headOffset == null || end == null) {
             return null;
         }
 
+        Vec3d start = eye.add(headOffset);
         if (start.distanceTo(eye) < MIN_OFFSET) {
             return null;
+        }
+
+        if (!activated) {
+            activated = true;
+            ShoulderFix.LOGGER.info(
+                "ShoulderFix active - Reach Fix pointedObject intercepted (blockReach={}, entityReach={})",
+                blockReach, entityReach);
         }
 
         RayTraceResult pointedBlock = world.rayTraceBlocks(start, end, false, false, false);
         RayTraceResult pointedEntity = EntityRayTrace.trace(
                 viewEntity, world, eye, start, end, partialTicks);
 
-        return pick(start, eye, pointedBlock, pointedEntity, blockReach, entityReach, end);
+        return pick(start, pointedBlock, pointedEntity, blockReach, entityReach, end);
     }
 
     /**
      * Same precedence rules as Reach Fix's {@code pointedObject}: nearer hit wins,
      * each still has to be inside its own reach budget.
      */
-    private static RayTraceResult pick(Vec3d start, Vec3d eye,
+    private static RayTraceResult pick(Vec3d start,
                                        @Nullable RayTraceResult block,
                                        @Nullable RayTraceResult entity,
                                        double blockReach, double entityReach,

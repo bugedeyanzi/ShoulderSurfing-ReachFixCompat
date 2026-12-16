@@ -9,22 +9,24 @@ import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
 /**
  * Compatibility patch between Shoulder Surfing Reloaded and Reach Fix.
  *
- * Problem: Reach Fix replaces EntityRenderer#getMouseOver wholesale (ASM inserts
- * "call hook + unconditional return"), which kills Shoulder Surfing's own
- * crosshair adjustment injected into that method. Reach Fix then casts its ray
- * from the player's eye while the crosshair follows the shoulder camera.
+ * <p>Problem: Reach Fix replaces EntityRenderer#getMouseOver wholesale (ASM
+ * inserts "call hook + unconditional return"), which kills Shoulder Surfing's
+ * own crosshair adjustment injected into that method. Reach Fix then casts its
+ * ray from the player's eye while the crosshair follows the shoulder camera.
  *
- * Fix: hook Reach Fix's own {@code EntityRendererHook#pointedObject} and, only
- * while shoulder surfing is active, rebuild the trace from the shoulder-
- * surfacing origin (eye + longitudinal head offset) to Shoulder Surfing's own
- * trace end. Everything else falls through to the original implementation.
+ * <p>Fix: hook Reach Fix's own {@code EntityRendererHook#pointedObject} and,
+ * only while shoulder surfing is active, rebuild the trace from the
+ * shoulder-surfing origin (eye + perpendicular head offset) to Shoulder
+ * Surfing's own trace end. Everything else falls through untouched.
+ *
+ * <p>Client-only. The mixin is listed under {@code client} in the mixin config,
+ * so a dedicated server never tries to load it.
  */
 @Mod(
     modid = ShoulderFix.MOD_ID,
     name = "ShoulderSurfing ReachFix Compat",
     version = ShoulderFix.VERSION,
-    clientSideOnly = true,
-    acceptableRemoteVersions = "*"
+    clientSideOnly = true
 )
 public class ShoulderFix {
 
@@ -35,6 +37,24 @@ public class ShoulderFix {
 
     @Mod.EventHandler
     public void preInit(FMLPreInitializationEvent event) {
-        LOGGER.info("ShoulderSurfing x ReachFix compatibility patch loaded");
+        boolean reachFix = classPresent("meldexun.reachfix.hook.client.EntityRendererHook");
+        boolean shoulderSurfing = classPresent("com.teamderpy.shouldersurfing.client.ShoulderHelper");
+
+        if (reachFix && shoulderSurfing) {
+            LOGGER.info("ShoulderFix loaded - Reach Fix and Shoulder Surfing both present");
+        } else {
+            LOGGER.error("ShoulderFix: missing dependency -- ReachFix={}, ShoulderSurfing={}. "
+                + "This patch does nothing without both.", reachFix, shoulderSurfing);
+        }
+    }
+
+    /** Loads (but does not initialise) a class, to test whether a mod is present. */
+    private static boolean classPresent(String name) {
+        try {
+            Class.forName(name, false, ShoulderFix.class.getClassLoader());
+            return true;
+        } catch (Throwable t) {
+            return false;
+        }
     }
 }

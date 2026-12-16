@@ -20,10 +20,26 @@ import com.bugedeyanzi.shoulderfix.ShoulderFixCore;
  *              Lnet/minecraft/util/EnumHand;Lnet/minecraft/world/World;F)
  *              Lnet/minecraft/util/math/RayTraceResult;
  *
- * remap = false  : Reach Fix is a third-party mod class, not in the MC mappings.
- * require = 0    : if a future Reach Fix changes the method, skip instead of crashing.
+ * <p>This mixin is registered under {@code client} in
+ * {@code mixins.shoulderfix.json}, not under {@code mixins}. The target class
+ * lives in Reach Fix's {@code hook.client} package and links against
+ * {@code net.minecraft.client.renderer.EntityRenderer}, which does not exist on
+ * a dedicated server. Reach Fix is a both-sides mod (it ships
+ * {@code NetHandlerPlayServerHook} and {@code PlayerInteractionManagerHook}),
+ * so a server does load it -- and would then fail on this mixin if it sat in the
+ * shared list. {@code @Mod(clientSideOnly = true)} cannot prevent that, because
+ * the mixin config is read from {@code MANIFEST.MF}'s {@code MixinConfigs} long
+ * before FML processes the annotation.
  *
- * The target is static, so this handler MUST be static as well.
+ * <p>{@code remap = false}: Reach Fix is a third-party mod class, not part of
+ * the Minecraft mappings.
+ *
+ * <p>{@code require = 0}: if a future Reach Fix renames or reshapes the method,
+ * skip the injection instead of crashing. The cost is that a failed injection
+ * is silent -- {@code ShoulderFixCore.recompute} logs once the first time it
+ * runs, so if that line never shows up in latest.log, the patch did not apply.
+ *
+ * <p>The target is static, so this handler MUST be static as well.
  */
 @Mixin(value = EntityRendererHook.class, remap = false)
 public abstract class EntityRendererHookMixin {

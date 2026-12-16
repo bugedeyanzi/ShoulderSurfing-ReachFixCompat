@@ -7,9 +7,9 @@
   "injectors": {
     "defaultRequire": 1
   },
-  "mixins": [
+  "mixins": [],
+  "client": [
     "EntityRendererHookMixin"
   ],
-  "client": [],
   "server": []
 }

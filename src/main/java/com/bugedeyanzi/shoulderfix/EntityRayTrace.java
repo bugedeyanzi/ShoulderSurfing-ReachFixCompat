@@ -18,10 +18,17 @@ import net.minecraft.world.World;
  * (590 bytes of bytecode, ~60 lines). It is private, so it cannot be injected;
  * every helper it uses is public, hence the copy.
  *
- * Differences from the original: the caller may pass a separate
- * {@code eye} used only for the "camera is inside the hitbox" test.
- * Using the offset origin there would make the shoulder camera "stand inside"
- * nearby entities and report them as pointed at.
+ * One difference from the original: the "camera is inside the hitbox" test
+ * uses a separate {@code eye} (the un-offset eye position) instead of the
+ * offset ray origin. Judging it from {@code start} would make the shoulder
+ * camera appear to stand inside nearby entities and report them as pointed at
+ * even when the crosshair is elsewhere.
+ *
+ * <p>The {@code hitVec} of both early-return results is {@code start}, not
+ * {@code eye}, exactly as in the original. Using {@code eye} there would make
+ * the resulting distance {@code |start - eye|} instead of {@code 0}, and with a
+ * large shoulder offset that distance can exceed the entity reach budget --
+ * silently dropping an entity that Reach Fix would have picked.
  */
 final class EntityRayTrace {
 
@@ -50,7 +57,7 @@ final class EntityRayTrace {
 
             if (lowestRidingEntity == entity.getLowestRidingEntity() && !entity.canRiderInteract()) {
                 if (ReachFixConfig.getInstance().forceInteractionInsideVehicles && entityAabb.contains(eye)) {
-                    return new RayTraceResult(entity, eye);
+                    return new RayTraceResult(entity, start);
                 }
                 continue;
             }

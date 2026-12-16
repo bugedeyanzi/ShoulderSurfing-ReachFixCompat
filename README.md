@@ -21,7 +21,7 @@
 >
 > | | |
 > |---|---|
-> | 下载 | **[shoulderfix-0.1.1-dev.jar](https://github.com/bugedeyanzi/ShoulderSurfing-ReachFixCompat/releases/download/0.1.1/shoulderfix-0.1.1-dev.jar)** · 8,915 字节 · 点一下直接下 |
+> | 下载 | **[shoulderfix-0.1.2.jar](https://github.com/bugedeyanzi/ShoulderSurfing-ReachFixCompat/blob/main/dist/shoulderfix-0.1.2.jar)** · 9,635 字节 · 点开后再点 Download raw file |
 > | 编译 | ✅ 通过（GitHub Actions，BUILD SUCCESSFUL） |
 > | 实机测试 | ❌ **尚未进行** |
 > | 代码审查 | ❌ 未做 |
@@ -117,9 +117,22 @@ Vec3d end   = look.traceEndPos();                                              /
 | 实机测试 | **没有做过**。只知道编译通过 |
 | 准星是否真能对齐 | 推理上应该对，没有实机证据 |
 | 只针对上面两个具体版本 | 换版本不保证能用 |
+| 服务端 | **只装客户端**。mixin 挂在 `client` 段，专用服务器不会加载它 |
 | 服务端距离校验 | 没有验证。单人测试测不出这个 |
 | 普通 Forge 兼容性 | 未验证，只在 Cleanroom 上构建过 |
 | Gradle 的 FormatJ 检查 | 4 个文件格式不合规，构建时跳过了 |
+
+### 怎么确认补丁真的生效了
+
+启动后看 `logs/latest.log`，搜 `ShoulderFix`：
+
+| 日志行 | 含义 |
+|---|---|
+| `ShoulderFix loaded - Reach Fix and Shoulder Surfing both present` | 两个前置都在 |
+| `ShoulderFix: missing dependency -- ReachFix=false, ...` | 少装了东西，补丁不会工作 |
+| `ShoulderFix active - Reach Fix pointedObject intercepted ...` | **mixin 注入成功**，第一次走过修复逻辑时打一次 |
+
+最后那行一次都没出现、但前两行正常——说明注入点没匹配上，多半是 ReachFix 换了版本把方法名改了。
 
 ## 七、构建
 
@@ -259,9 +272,22 @@ No config file, no GUI, no keybind. It just works — or at least, it is suppose
 | Whether the crosshair actually lines up | Should be correct by reasoning; no empirical evidence |
 | Code review | Not performed by any third party |
 | Version range | Built against the two exact versions above; others untested |
+| Dedicated server | **Client only.** The mixin is listed under `client`, so a server never loads it |
 | Server-side distance checks | Unverified. Single-player testing cannot surface this |
 | Plain Forge compatibility | Unverified; only built on Cleanroom |
 | Gradle FormatJ check | 4 files were unformatted; the check is skipped in CI |
+
+### How to tell whether the patch is actually running
+
+Search `logs/latest.log` for `ShoulderFix`:
+
+| Line | Meaning |
+|---|---|
+| `ShoulderFix loaded - Reach Fix and Shoulder Surfing both present` | both dependencies found |
+| `ShoulderFix: missing dependency -- ReachFix=false, ...` | something is missing; the patch cannot work |
+| `ShoulderFix active - Reach Fix pointedObject intercepted ...` | **the mixin applied**, logged once on first use |
+
+If the first two lines are fine but the third never appears, the injection point did not match -- most likely a different Reach Fix version renamed the method.
 
 ## 7. Building
 

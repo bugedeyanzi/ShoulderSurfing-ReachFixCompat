@@ -3,6 +3,7 @@ package com.bugedeyanzi.shoulderfix;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import net.minecraftforge.fml.common.Loader;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
 
@@ -37,24 +38,19 @@ public class ShoulderFix {
 
     @Mod.EventHandler
     public void preInit(FMLPreInitializationEvent event) {
-        boolean reachFix = classPresent("meldexun.reachfix.hook.client.EntityRendererHook");
-        boolean shoulderSurfing = classPresent("com.teamderpy.shouldersurfing.client.ShoulderHelper");
+        // Loader.isModLoaded reads FML's already-resolved mod list and does not
+        // touch class loading. The previous implementation used Class.forName on
+        // the two target classes; at PreInit that forces those classes through
+        // the coremod transformer chain, and any Throwable thrown there was
+        // swallowed by a bare catch and misreported as "dependency missing".
+        boolean reachFix = Loader.isModLoaded("reachfix");
+        boolean shoulderSurfing = Loader.isModLoaded("shouldersurfing");
 
         if (reachFix && shoulderSurfing) {
             LOGGER.info("ShoulderFix loaded - Reach Fix and Shoulder Surfing both present");
         } else {
             LOGGER.error("ShoulderFix: missing dependency -- ReachFix={}, ShoulderSurfing={}. "
                 + "This patch does nothing without both.", reachFix, shoulderSurfing);
-        }
-    }
-
-    /** Loads (but does not initialise) a class, to test whether a mod is present. */
-    private static boolean classPresent(String name) {
-        try {
-            Class.forName(name, false, ShoulderFix.class.getClassLoader());
-            return true;
-        } catch (Throwable t) {
-            return false;
         }
     }
 }

@@ -33,6 +33,11 @@ import com.teamderpy.shouldersurfing.client.ShoulderInstance;
  * {@code shoulderSurfingLook} already folds the head offset into the trace
  * length (its {@code limitPlayerReach} handling). Subtracting again would
  * shorten the reach twice.
+ *
+ * <p>Failure policy: a patch must never be the reason the game crashes.
+ * {@link #recompute} wraps the whole body in a try/catch and returns
+ * {@code null} on any Throwable, which makes Reach Fix run its own unmodified
+ * logic for that tick. The first failure is logged once at ERROR level.
  */
 public final class ShoulderFixCore {
 
@@ -45,12 +50,30 @@ public final class ShoulderFixCore {
      */
     private static boolean activated = false;
 
+    /** One-shot flag for the catch-all in {@link #recompute}. */
+    private static boolean loggedError = false;
+
     /**
      * @return the trace result to use, or {@code null} to let Reach Fix run unchanged.
      */
     @Nullable
     public static RayTraceResult recompute(Entity viewEntity, EntityPlayer player, EnumHand hand,
                                            World world, float partialTicks) {
+        try {
+            return doRecompute(viewEntity, player, hand, world, partialTicks);
+        } catch (Throwable t) {
+            if (!loggedError) {
+                loggedError = true;
+                ShoulderFix.LOGGER.error(
+                    "ShoulderFix: unexpected error, the patch now falls back to vanilla Reach Fix behaviour", t);
+            }
+            return null;
+        }
+    }
+
+    @Nullable
+    private static RayTraceResult doRecompute(Entity viewEntity, EntityPlayer player, EnumHand hand,
+                                              World world, float partialTicks) {
         Minecraft mc = Minecraft.getMinecraft();
         if (mc == null || mc.player != player || mc.world != world) {
             return null;
@@ -85,16 +108,19 @@ public final class ShoulderFixCore {
             return null;
         }
 
-        Vec3d start = eye.add(headOffset);
-        if (start.distanceTo(eye) < MIN_OFFSET) {
-            return null;
-        }
-
+        // Logged before the MIN_OFFSET bail-out: reaching here already proves the
+        // mixin applied, and with a near-zero shoulder offset that bail-out can
+        // short-circuit every tick, which would otherwise hide the marker line.
         if (!activated) {
             activated = true;
             ShoulderFix.LOGGER.info(
                 "ShoulderFix active - Reach Fix pointedObject intercepted (blockReach={}, entityReach={})",
                 blockReach, entityReach);
+        }
+
+        Vec3d start = eye.add(headOffset);
+        if (start.distanceTo(eye) < MIN_OFFSET) {
+            return null;
         }
 
         RayTraceResult pointedBlock = world.rayTraceBlocks(start, end, false, false, false);

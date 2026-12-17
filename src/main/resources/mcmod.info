@@ -9,6 +9,9 @@
     "authorList": ["bugedeyanzi"],
     "credits": "Exopandora (Shoulder Surfing Reloaded), Meldexun (Reach Fix)",
     "clientSideOnly": true,
-    "dependencies": []
+    "dependencies": [
+      "required-after:reachfix",
+      "required-after:shouldersurfing"
+    ]
   }
 ]

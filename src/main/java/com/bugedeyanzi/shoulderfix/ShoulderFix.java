@@ -22,12 +22,17 @@ import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
  *
  * <p>Client-only. The mixin is listed under {@code client} in the mixin config,
  * so a dedicated server never tries to load it.
+ *
+ * <p>{@code dependencies} stops FML from loading this mod when either target is
+ * absent, with a "missing mod" error naming the culprit, instead of letting the
+ * first render tick die on a NoClassDefFoundError.
  */
 @Mod(
     modid = ShoulderFix.MOD_ID,
     name = "ShoulderSurfing ReachFix Compat",
     version = ShoulderFix.VERSION,
-    clientSideOnly = true
+    clientSideOnly = true,
+    dependencies = "required-after:reachfix;required-after:shouldersurfing"
 )
 public class ShoulderFix {
 

@@ -21,7 +21,7 @@
 >
 > | | |
 > |---|---|
-> | 下载 | **[shoulderfix-0.1.4.jar](https://github.com/bugedeyanzi/ShoulderSurfing-ReachFixCompat/releases/download/0.1.4/shoulderfix-0.1.4.jar)** · 9,450 字节 · 点一下直接下 |
+> | 下载 | **[shoulderfix-0.1.5.jar](https://github.com/bugedeyanzi/ShoulderSurfing-ReachFixCompat/releases/download/0.1.5/shoulderfix-0.1.5.jar)** · 9,740 字节 · 点一下直接下 |
 > | 编译 | ✅ 通过（GitHub Actions，BUILD SUCCESSFUL） |
 > | 实机测试 | ❌ **尚未进行** |
 > | 代码审查 | ❌ 未做 |

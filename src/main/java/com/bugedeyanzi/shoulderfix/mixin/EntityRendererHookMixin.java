@@ -36,8 +36,13 @@ import com.bugedeyanzi.shoulderfix.ShoulderFixCore;
  *
  * <p>{@code require = 0}: if a future Reach Fix renames or reshapes the method,
  * skip the injection instead of crashing. The cost is that a failed injection
- * is silent -- {@code ShoulderFixCore.recompute} logs once the first time it
- * runs, so if that line never shows up in latest.log, the patch did not apply.
+ * is silent. Three cases, told apart by latest.log:
+ * <ul>
+ *   <li>{@code ShoulderFix active - ...} logged: injection applied and ran.</li>
+ *   <li>{@code ShoulderFix: ... error ...} logged: applied, then threw. The
+ *       stack trace names the culprit.</li>
+ *   <li>neither line: the injection never ran (target not found / mod absent).</li>
+ * </ul>
  *
  * <p>The target is static, so this handler MUST be static as well.
  */

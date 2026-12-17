@@ -93,7 +93,13 @@ public final class ShoulderFixCore {
         try {
             look = ShoulderHelper.shoulderSurfingLook(viewEntity, partialTicks, maxReach * maxReach);
         } catch (Throwable t) {
-            // Shoulder Surfing not in a usable state this tick - fall back silently.
+            // Logged once, not every tick: a broken Shoulder Surfing API must
+            // leave a trace in latest.log instead of vanishing silently.
+            if (!loggedError) {
+                loggedError = true;
+                ShoulderFix.LOGGER.error(
+                    "ShoulderFix: shoulderSurfingLook failed, falling back to vanilla Reach Fix behaviour", t);
+            }
             return null;
         }
         if (look == null) {

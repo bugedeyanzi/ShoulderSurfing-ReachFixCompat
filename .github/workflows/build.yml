@@ -55,15 +55,15 @@ jobs:
           restore-keys: |
             gradle-${{ runner.os }}-
 
-      - name: Grant execute permission
-        run: chmod +x gradlew
-
+      # Do NOT chmod gradlew here. Its git mode is 100644, so a chmod makes the
+      # working tree dirty and Cleanroom Versioning appends -local.dirty to the
+      # version. `sh gradlew` runs the wrapper without needing the execute bit.
       # Format/checkstyle are style gates, not compile gates. Skipping them keeps
       # this workflow focused on "does it compile". Run formatJavaApply locally
       # before committing if you want the style checks to pass too.
       - name: Build
         run: |
-          ./gradlew build --stacktrace \
+          sh gradlew build --stacktrace \
             -Dorg.gradle.java.installations.paths="$JAVA_HOME_8_X64" \
             -x formatJavaCheck -x clearSkiesCheck
 

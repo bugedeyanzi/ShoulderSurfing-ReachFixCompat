@@ -4,6 +4,7 @@
   "package": "com.bugedeyanzi.shoulderfix.mixin",
   "compatibilityLevel": "JAVA_8",
   "refmap": "mixins.shoulderfix.refmap.json",
+  "plugin": "com.bugedeyanzi.shoulderfix.ShoulderFixMixinPlugin",
   "injectors": {
     "defaultRequire": 0
   },

@@ -26,6 +26,11 @@ import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
  * <p>{@code dependencies} stops FML from loading this mod when either target is
  * absent, with a "missing mod" error naming the culprit, instead of letting the
  * first render tick die on a NoClassDefFoundError.
+ *
+ * <p>Scope: supported on Outlands (2026-11-11 and later) and on Cleanroom
+ * 0.3.0 - 0.6.13. On Cleanroom 0.7.0 and later
+ * {@link ShoulderFixMixinPlugin} refuses to apply any mixin, so the mod loads
+ * but does nothing.
  */
 @Mod(
     modid = ShoulderFix.MOD_ID,
@@ -53,6 +58,11 @@ public class ShoulderFix {
 
         if (reachFix && shoulderSurfing) {
             LOGGER.info("ShoulderFix loaded - Reach Fix and Shoulder Surfing both present");
+            if (!ShoulderFixMixinPlugin.isSupported()) {
+                LOGGER.warn("ShoulderFix: this build does not support Cleanroom 0.7.0+ -- "
+                    + "no mixins were applied, the mod is inert. "
+                    + "Supported: Outlands 2026-11-11+ / Cleanroom 0.3.0 - 0.6.13");
+            }
         } else {
             LOGGER.error("ShoulderFix: missing dependency -- ReachFix={}, ShoulderSurfing={}. "
                 + "This patch does nothing without both.", reachFix, shoulderSurfing);

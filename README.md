@@ -21,11 +21,12 @@
 >
 > | | |
 > |---|---|
-> | 下载 | **[shoulderfix-0.1.6.jar](https://github.com/bugedeyanzi/ShoulderSurfing-ReachFixCompat/releases/download/0.1.6/shoulderfix-0.1.6.jar)** · 9,788 字节 · 点一下直接下 |
+> | 下载 | **[shoulderfix-0.1.7.jar](https://github.com/bugedeyanzi/ShoulderSurfing-ReachFixCompat/releases/download/0.1.7/shoulderfix-0.1.7.jar)** · 点一下直接下 |
 > | 编译 | ✅ 通过（GitHub Actions，BUILD SUCCESSFUL） |
 > | 实机测试 | ❌ **尚未进行** |
 > | 代码审查 | ❌ 未做 |
-> | 适用版本 | Minecraft 1.12.2 + Cleanroom 0.7.14-alpha |
+> | 适用版本 | Outlands 2026-11-11+ / Cleanroom 0.3.0 - 0.6.13 |
+> | 不支持 | Cleanroom 0.7.0+（不注入，不崩溃） |
 >
 > **本 mod 由 AI 辅助开发。** 详见下方 [声明](#ai-assistance)。
 >
@@ -93,7 +94,19 @@ Vec3d end   = look.traceEndPos();                                              /
 
 剩下的实体射线沿用 Reach Fix 的 `getInteractionBoundingBox` / `calculateIntercept` 逻辑（具体到代码层面是移植，见 [THIRD-PARTY.md](THIRD-PARTY.md)），只把起点终点换掉，保证判定标准和原版一致。
 
-## 四、前置
+## 四、支持范围
+
+| 加载器 | 版本 | 状态 |
+|---|---|---|
+| **Outlands** | 2026-11-11 及以后 | ✅ 支持 |
+| **Cleanroom** | 0.3.0 - 0.6.13 | ✅ 支持 |
+| **Cleanroom** | 0.7.0 及以后 | ❌ 不注入 |
+
+Cleanroom 0.7.0（2026-10-13）重写了 mixin 加载路径与渲染栈，本 mod 依赖的注入点不再适用；同一时期 `module/cleanroom/` 部分改为 CleanroomMC License 1.0（source-available，非开源许可），详见上游仓库的 `RELICENSING.md`。
+
+**检测到不支持的加载器时不会崩溃。** 启动阶段会在日志里打印一段说明，然后不注入任何 mixin，游戏照常运行——功能不生效，但没有副作用。
+
+## 五、前置
 
 | 必需 | 版本 | 说明 |
 |---|---|---|
@@ -102,7 +115,7 @@ Vec3d end   = look.traceEndPos();                                              /
 
 **不需要 MixinBooter（Mixin 引导器）。** 本 mod 的 mixin 配置写在 `MANIFEST.MF` 的 `MixinConfigs` 里，Cleanroom 自带的 cleanmix 会读取。
 
-## 五、安装
+## 六、安装
 
 1. 把 `shoulderfix-<版本>.jar` 放进 `mods` 文件夹
 2. 确保上面两个前置也在
@@ -110,7 +123,7 @@ Vec3d end   = look.traceEndPos();                                              /
 
 没有配置文件，没有 GUI，没有按键绑定。装上即生效——或者说，本该生效。
 
-## 六、已知限制
+## 七、已知限制
 
 | 项 | 状态 |
 |---|---|
@@ -131,10 +144,11 @@ Vec3d end   = look.traceEndPos();                                              /
 | `ShoulderFix loaded - Reach Fix and Shoulder Surfing both present` | 两个前置都在 |
 | `ShoulderFix: missing dependency -- ReachFix=false, ...` | 少装了东西，补丁不会工作 |
 | `ShoulderFix active - Reach Fix pointedObject intercepted ...` | **mixin 注入成功**，第一次走过修复逻辑时打一次 |
+| `[ShoulderFix] Cleanroom 0.7.0+ detected.` | 加载器不在支持范围，mixin 未注入，游戏正常运行 |
 
 最后那行一次都没出现、但前两行正常——说明注入点没匹配上，多半是 ReachFix 换了版本把方法名改了。
 
-## 七、构建
+## 八、构建
 
 ```bash
 ./gradlew build
@@ -144,7 +158,7 @@ Vec3d end   = look.traceEndPos();                                              /
 
 产物在 `build/libs/`，装进游戏的是**不带 `-mcp` / `-sources` / `-javadoc` 后缀**的那个。
 
-## 八、许可证
+## 九、许可证
 
 GPL-3.0。第三方依赖的许可声明见 [THIRD-PARTY.md](THIRD-PARTY.md)。
 
@@ -247,7 +261,19 @@ The important detail: **the origin is not the camera position.** `headOffset()` 
 
 Entity raycasting reuses Reach Fix's `getInteractionBoundingBox` / `calculateIntercept` path — at the code level this is a port, not a call, see [THIRD-PARTY.md](THIRD-PARTY.md) — with only the origin and endpoint substituted, so reach thresholds stay identical to vanilla.
 
-## 4. Requirements
+## 4. Supported loaders
+
+| Loader | Version | Status |
+|---|---|---|
+| **Outlands** | 2026-11-11 and later | ✅ supported |
+| **Cleanroom** | 0.3.0 - 0.6.13 | ✅ supported |
+| **Cleanroom** | 0.7.0 and later | ❌ mixins not applied |
+
+Cleanroom 0.7.0 (2026-10-13) rewrote the mixin loading path and the rendering stack, so the injection point this mod relies on no longer lands. Around the same time the `module/cleanroom/` portion was relicensed under the CleanroomMC License 1.0 (source-available, not open source); see `RELICENSING.md` upstream.
+
+**An unsupported loader does not crash.** A message is printed to the log during startup, no mixins are applied, and the game runs normally - the fix simply does not take effect.
+
+## 5. Requirements
 
 | Required | Version | Notes |
 |---|---|---|
@@ -256,7 +282,7 @@ Entity raycasting reuses Reach Fix's `getInteractionBoundingBox` / `calculateInt
 
 **MixinBooter is not required.** The mixin config is declared in `MANIFEST.MF` under `MixinConfigs`, which Cleanroom's built-in cleanmix picks up directly.
 
-## 5. Installation
+## 6. Installation
 
 1. Drop `shoulderfix-<version>.jar` into your `mods` folder
 2. Make sure both dependencies above are present
@@ -264,7 +290,7 @@ Entity raycasting reuses Reach Fix's `getInteractionBoundingBox` / `calculateInt
 
 No config file, no GUI, no keybind. It just works — or at least, it is supposed to.
 
-## 6. Known limitations
+## 7. Known limitations
 
 | Item | Status |
 |---|---|
@@ -286,10 +312,11 @@ Search `logs/latest.log` for `ShoulderFix`:
 | `ShoulderFix loaded - Reach Fix and Shoulder Surfing both present` | both dependencies found |
 | `ShoulderFix: missing dependency -- ReachFix=false, ...` | something is missing; the patch cannot work |
 | `ShoulderFix active - Reach Fix pointedObject intercepted ...` | **the mixin applied**, logged once on first use |
+| `[ShoulderFix] Cleanroom 0.7.0+ detected.` | loader not supported; no mixins applied, game runs normally |
 
 If the first two lines are fine but the third never appears, the injection point did not match -- most likely a different Reach Fix version renamed the method.
 
-## 7. Building
+## 8. Building
 
 ```bash
 ./gradlew build
@@ -299,7 +326,7 @@ JDK 25 to compile, JDK 8 for the `reobfJar` step. See `.github/workflows/build.y
 
 Output lands in `build/libs/`. Ship the jar **without** the `-mcp` / `-sources` / `-javadoc` suffix.
 
-## 8. License
+## 9. License
 
 GPL-3.0. Third-party notices are in [THIRD-PARTY.md](THIRD-PARTY.md).
 

@@ -26,11 +26,11 @@
 
 ## ⬇ 下载 / Download
 
-**[下载 shoulderfix-0.1.7.jar](https://github.com/bugedeyanzi/ShoulderSurfing-ReachFixCompat/releases/download/0.1.7/shoulderfix-0.1.7.jar)** · 11,654 字节
+**[下载 shoulderfix-0.1.8.jar](https://github.com/bugedeyanzi/ShoulderSurfing-ReachFixCompat/releases/download/0.1.8/shoulderfix-0.1.8.jar)** · 11,690 字节
 
-旧版本（0.1.6 及以前）的 jar 已全部删除，只提供 0.1.7。
+旧版本（0.1.7 及以前）的 jar 已全部删除，只提供 0.1.8。
 
-**[Download shoulderfix-0.1.7.jar](https://github.com/bugedeyanzi/ShoulderSurfing-ReachFixCompat/releases/download/0.1.7/shoulderfix-0.1.7.jar)**
+**[Download shoulderfix-0.1.8.jar](https://github.com/bugedeyanzi/ShoulderSurfing-ReachFixCompat/releases/download/0.1.8/shoulderfix-0.1.8.jar)**
 
 ---
 
@@ -38,7 +38,7 @@
 >
 > | | |
 > |---|---|
-> | 下载 | **[shoulderfix-0.1.7.jar](https://github.com/bugedeyanzi/ShoulderSurfing-ReachFixCompat/releases/download/0.1.7/shoulderfix-0.1.7.jar)** · 11,654 字节 · 点一下直接下 |
+> | 下载 | **[shoulderfix-0.1.8.jar](https://github.com/bugedeyanzi/ShoulderSurfing-ReachFixCompat/releases/download/0.1.8/shoulderfix-0.1.8.jar)** · 11,690 字节 · 点一下直接下 |
 > | 编译 | ✅ 通过（GitHub Actions，BUILD SUCCESSFUL） |
 > | 实机测试 | ❌ **尚未进行** |
 > | 代码审查 | ❌ 未做 |

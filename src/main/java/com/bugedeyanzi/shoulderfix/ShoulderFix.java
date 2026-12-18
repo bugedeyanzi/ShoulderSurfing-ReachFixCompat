@@ -24,8 +24,10 @@ import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
  * so a dedicated server never tries to load it.
  *
  * <p>{@code dependencies} stops FML from loading this mod when either target is
- * absent, with a "missing mod" error naming the culprit, instead of letting the
- * first render tick die on a NoClassDefFoundError.
+ * absent or not the exact version this patch was written against (ReachFix
+ * 1.1.3, ShoulderSurfing 2.9.6), with a "missing mod" error naming the
+ * culprit - instead of letting the first render tick die on a
+ * NoClassDefFoundError or a mixin target that silently stopped matching.
  *
  * <p>Scope: supported on Outlands (2026-11-11 and later) and on Cleanroom
  * 0.3.0 - 0.6.13. On Cleanroom 0.7.0 and later
@@ -37,7 +39,7 @@ import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
     name = "ShoulderSurfing ReachFix Compat",
     version = ShoulderFix.VERSION,
     clientSideOnly = true,
-    dependencies = "required-after:reachfix;required-after:shouldersurfing"
+    dependencies = "required-after:reachfix@[1.1.3];required-after:shouldersurfing@[2.9.6]"
 )
 public class ShoulderFix {
 

@@ -123,14 +123,18 @@ Cleanroom 0.7.0（2026-10-13）重写了 mixin 加载路径与渲染栈，本 mo
 
 **检测到不支持的加载器时不会崩溃。** 启动阶段会在日志里打印一段说明，然后不注入任何 mixin，游戏照常运行——功能不生效，但没有副作用。
 
+**版本范围是人工声明，代码不检查版本号。** 加载器检测只回答两个问题：是不是 Outlands、有没有 `MouseTurnEvent`（Cleanroom 0.7.0 新增的类）。它不比较版本号——表里的 `0.3.0 - 0.6.13` 和 `2026-11-11 及以后` 只是写明的适用范围，不是代码拦的门。
+
 ## 五、前置
 
 | 必需 | 版本 | 说明 |
 |---|---|---|
-| **Reach Fix**（触及范围修正） | 1.12.2-1.1.3 | 不装会 `NoClassDefFoundError` |
+| **Reach Fix**（触及范围修正） | 1.12.2-1.1.3 | 缺少或版本不对，FML 直接拒绝加载 |
 | **Shoulder Surfing Reloaded**（越肩视角重制） | 1.12.2-2.9.6 | 同上 |
 
-**不需要 MixinBooter（Mixin 引导器）。** 本 mod 的 mixin 配置写在 `MANIFEST.MF` 的 `MixinConfigs` 里，Cleanroom 自带的 cleanmix 会读取。
+`dependencies` 里写的是精确版本（`reachfix@[1.1.3]`、`shouldersurfing@[2.9.6]`）。对不上 FML 会直接拦下并说明缺哪个，不会静默失效。
+
+**不需要 MixinBooter（Mixin 引导器）。** 本 mod 的 mixin 配置写在 `MANIFEST.MF` 的 `MixinConfigs` 里：Cleanroom 由自带的 cleanmix 读取，Outlands 由 Mixin 自己的 platform agent 读取。
 
 ## 六、安装
 
@@ -146,7 +150,7 @@ Cleanroom 0.7.0（2026-10-13）重写了 mixin 加载路径与渲染栈，本 mo
 |---|---|
 | 实机测试 | **没有做过**。只知道编译通过 |
 | 准星是否真能对齐 | 推理上应该对，没有实机证据 |
-| 只针对上面两个具体版本 | 换版本不保证能用 |
+| 只针对上面两个具体版本 | 换版本会被 FML 的 `dependencies` 检查拦住 |
 | 服务端 | **只装客户端**。mixin 挂在 `client` 段，专用服务器不会加载它 |
 | 服务端距离校验 | 没有验证。单人测试测不出这个 |
 | 普通 Forge 兼容性 | 未验证，只在 Cleanroom 上构建过 |
@@ -290,14 +294,18 @@ Cleanroom 0.7.0 (2026-10-13) rewrote the mixin loading path and the rendering st
 
 **An unsupported loader does not crash.** A message is printed to the log during startup, no mixins are applied, and the game runs normally - the fix simply does not take effect.
 
+**The version ranges are a manual statement, not a code check.** The loader probe answers two questions only: is it Outlands, and does `MouseTurnEvent` (a Cleanroom 0.7.0 class) exist. It does not compare version numbers - the ranges above are the stated scope, not a gate.
+
 ## 5. Requirements
 
 | Required | Version | Notes |
 |---|---|---|
-| **Reach Fix** | 1.12.2-1.1.3 | Missing it causes `NoClassDefFoundError` |
+| **Reach Fix** | 1.12.2-1.1.3 | Missing or wrong version - FML refuses to load |
 | **Shoulder Surfing Reloaded** | 1.12.2-2.9.6 | Same |
 
-**MixinBooter is not required.** The mixin config is declared in `MANIFEST.MF` under `MixinConfigs`, which Cleanroom's built-in cleanmix picks up directly.
+The `dependencies` entry pins the exact versions (`reachfix@[1.1.3]`, `shouldersurfing@[2.9.6]`). A mismatch stops FML with a missing-mod error instead of failing silently.
+
+**MixinBooter is not required.** The mixin config is declared in `MANIFEST.MF` under `MixinConfigs`: Cleanroom reads it through its built-in cleanmix, Outlands through Mixin's own platform agent.
 
 ## 6. Installation
 
@@ -314,7 +322,7 @@ No config file, no GUI, no keybind. It just works — or at least, it is suppose
 | In-game testing | **Not done.** Only verified to compile |
 | Whether the crosshair actually lines up | Should be correct by reasoning; no empirical evidence |
 | Code review | Not performed by any third party |
-| Version range | Built against the two exact versions above; others untested |
+| Version range | Other versions are blocked by FML's `dependencies` check |
 | Dedicated server | **Client only.** The mixin is listed under `client`, so a server never loads it |
 | Server-side distance checks | Unverified. Single-player testing cannot surface this |
 | Plain Forge compatibility | Unverified; only built on Cleanroom |

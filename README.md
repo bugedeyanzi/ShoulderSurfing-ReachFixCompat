@@ -15,6 +15,13 @@
 
 [中文](#chinese) · [English](#english)
 
+> [!CAUTION]
+> **支持的版本**
+>
+> - ✅ **Outlands 2026-11-11 及以后**
+> - ✅ **Cleanroom 0.3.0 - 0.6.13**
+> - ❌ **Cleanroom 0.7.0 及以后**
+
 ---
 
 > ### 当前状态 / Status

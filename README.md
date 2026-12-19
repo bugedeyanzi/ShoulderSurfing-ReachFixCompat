@@ -26,11 +26,11 @@
 
 ## ⬇ 下载 / Download
 
-**[下载 shoulderfix-0.1.8.jar](https://github.com/bugedeyanzi/ShoulderSurfing-ReachFixCompat/releases/download/0.1.8/shoulderfix-0.1.8.jar)** · 11,690 字节
+**[下载 shoulderfix-0.2.0.jar](https://github.com/bugedeyanzi/ShoulderSurfing-ReachFixCompat/releases/download/0.2.0/shoulderfix-0.2.0.jar)** · 12,245 字节
 
-旧版本（0.1.7 及以前）的 jar 已全部删除，只提供 0.1.8。
+旧版本（0.1.8 及以前）的 jar 已全部删除，只提供 0.2.0。
 
-**[Download shoulderfix-0.1.8.jar](https://github.com/bugedeyanzi/ShoulderSurfing-ReachFixCompat/releases/download/0.1.8/shoulderfix-0.1.8.jar)**
+**[Download shoulderfix-0.2.0.jar](https://github.com/bugedeyanzi/ShoulderSurfing-ReachFixCompat/releases/download/0.2.0/shoulderfix-0.2.0.jar)**
 
 ---
 
@@ -38,10 +38,10 @@
 >
 > | | |
 > |---|---|
-> | 下载 | **[shoulderfix-0.1.8.jar](https://github.com/bugedeyanzi/ShoulderSurfing-ReachFixCompat/releases/download/0.1.8/shoulderfix-0.1.8.jar)** · 11,690 字节 · 点一下直接下 |
+> | 下载 | **[shoulderfix-0.2.0.jar](https://github.com/bugedeyanzi/ShoulderSurfing-ReachFixCompat/releases/download/0.2.0/shoulderfix-0.2.0.jar)** · 12,245 字节 · 点一下直接下 |
 > | 编译 | ✅ 通过（GitHub Actions，BUILD SUCCESSFUL） |
 > | 实机测试 | ❌ **尚未进行** |
-> | 代码审查 | ❌ 未做 |
+> | 代码审查 | ✅ 已做（2026-12-19，第二轮） |
 > | 适用版本 | Outlands 2026-11-11+ / Cleanroom 0.3.0 - 0.6.13 |
 > | 不支持 | Cleanroom 0.7.0+（不注入，不崩溃） |
 >

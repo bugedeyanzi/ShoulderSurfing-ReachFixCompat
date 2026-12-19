@@ -83,4 +83,8 @@ afterEvaluate {
     tasks.withType(JavaCompile).configureEach {
         options.release = 8
     }
+    // cleanroom-userdev is published with the JVM 25 attribute. --release 8 makes
+    // Gradle ask for JVM 8 variants of compileClasspath; point it back at 25.
+    configurations.compileClasspath.attributes.attribute(
+        org.gradle.api.attributes.java.TargetJvmVersion.TARGET_JVM_VERSION_ATTRIBUTE, 25)
 }

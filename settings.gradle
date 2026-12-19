@@ -1,12 +1,14 @@
 pluginManagement {
     repositories {
         maven {
+            name = 'Outlands'
+            url = 'https://maven.outlands.top/releases/'
+        }
+        maven {
+            name = 'CleanroomMC'
             url = 'https://maven.cleanroommc.com'
         }
         gradlePluginPortal()
+        mavenCentral()
     }
-}
-
-plugins {
-    id 'com.cleanroommc.cleanroomgradle.settings' version '0.22.0'
 }

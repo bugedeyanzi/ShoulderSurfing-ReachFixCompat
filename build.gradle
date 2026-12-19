@@ -1,7 +1,7 @@
 plugins {
     id 'java'
-    id 'com.cleanroommc.cleanroomgradle'
     id 'com.cleanroommc.conventions' version '1.4.0'
+    id 'top.outlands.unimined' version '1.4.50'
 }
 
 group = root_package
@@ -10,27 +10,7 @@ base {
     archivesName = mod_id
 }
 
-def accessTransformerNames = access_transformers.tokenize()
-
-repositories {
-    exclusiveContent {
-        forRepository {
-            maven {
-                name 'CleanroomMC'
-                url 'https://maven.cleanroommc.com'
-            }
-        }
-        filter {
-            includeGroup 'mezz'
-        }
-    }
-}
-
 dependencies {
-    implementation cleanroom.userdev(cleanroom_version) {
-        accessTransformers.from(accessTransformerNames.collect { "src/main/resources/META-INF/$it" })
-    }
-
     // Compile-time only: never bundled into the output jar.
     // ReachFix  (MIT, Copyright (c) 2021 Meldexun)
     // ShoulderSurfing Reloaded (MIT, Copyright (c) Exopandora)
@@ -44,48 +24,51 @@ conventions {
     }
 }
 
-cleanroom {
-    runs {
-        client {
-            configure {
-                username = minecraft_username
-            }
-        }
-        server {
-            configure {
-            }
-        }
-    }
-}
-
 tokenEnvoy {
     set 'MOD_VERSION', project.version
     set 'MOD_AUTHORS', mod_authors.tokenize(',')*.trim().join('", "')
     set file('tokens.properties')
 }
 
-jar {
-    manifest {
-        attributes 'MixinConfigs': 'mixins.shoulderfix.json'
-        if (accessTransformerNames) {
-            attributes 'FMLAT': accessTransformerNames.join(' ')
+// Outlands userdev: the compile classpath is Outlands' patched Minecraft plus its
+// loader sources (top.outlands:outlands:<version>:userdev), via the unimined fork.
+unimined.minecraft {
+    version "1.12.2"
+
+    mappings {
+        mcp("stable", "39-1.12")
+    }
+
+    outlands {
+        loader outlands_version
+    }
+
+    defaultRemapJar = false
+
+    remap(tasks.named('jar').get()) {
+        mixinRemap {
+            enableBaseMixin()
+            enableMixinExtra()
         }
     }
 }
 
+jar {
+    manifest {
+        attributes 'MixinConfigs': 'mixins.shoulderfix.json'
+    }
+}
 
 // The output classes must stay at Java 8 bytecode (major 52): Minecraft 1.12.2
 // does not guarantee a Java 25 runtime, and a newer class file fails with
 // UnsupportedClassVersionError before any of this mod's own guards can run.
 // The compiler toolchain stays at JDK 25; --release 8 also limits the API to 8.
-// afterEvaluate so the conventions plugin cannot overwrite the setting first.
 afterEvaluate {
     tasks.withType(JavaCompile).configureEach {
         options.release = 8
     }
-    // cleanroom-userdev / junit are published with newer JVM attributes. --release 8
-    // makes Gradle ask for JVM 8 variants on every classpath; point them back at 25
-    // (the toolchain the project actually compiles on).
+    // --release 8 makes Gradle ask for JVM 8 variants on every classpath; the
+    // toolchain (and the outlands userdev) live on 25, so point them back at 25.
     configurations.configureEach { c ->
         def attr = org.gradle.api.attributes.java.TargetJvmVersion.TARGET_JVM_VERSION_ATTRIBUTE
         if (c.attributes.getAttribute(attr) != null) {

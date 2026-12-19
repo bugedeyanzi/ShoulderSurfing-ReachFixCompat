@@ -35,7 +35,10 @@ final class EntityRayTrace {
     @Nullable
     static RayTraceResult trace(Entity viewEntity, World world, Vec3d eye,
                                 Vec3d start, Vec3d end, float partialTicks) {
-        AxisAlignedBB aabb = new AxisAlignedBB(start, end).grow(1.0D);
+        // The candidate box must also cover the original eye ray: without that,
+        // the contains(eye) early returns below stop being reachable once
+        // |headOffset| > 1 (SSR's own traceEntities expands by headOffset too).
+        AxisAlignedBB aabb = new AxisAlignedBB(start, end).grow(1.0D + start.distanceTo(eye));
         Entity lowestRidingEntity = viewEntity.getLowestRidingEntity();
 
         List<Entity> possibleEntities = world.getEntitiesInAABBexcluding(viewEntity, aabb, entity -> {

@@ -29,12 +29,21 @@ import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
  */
 public final class ShoulderFixMixinPlugin implements IMixinConfigPlugin {
 
-    /** False when the loader is not supported; every mixin is then skipped. */
-    private static boolean supported = true;
+    /**
+     * Tri-state: null = this plugin was never instantiated (the mixin config was
+     * never read), TRUE = supported, FALSE = an unsupported loader, all mixins
+     * are skipped. Use {@link #wasPluginLoaded()} to tell null from TRUE.
+     */
+    private static Boolean supported = null;
+
+    /** Dev escape hatch: run the dev client on a loader this build otherwise refuses. */
+    private static boolean isDevOverride() {
+        return Boolean.getBoolean("shoulderfix.dev.assumeSupported");
+    }
 
     @Override
     public void onLoad(String mixinPackage) {
-        supported = !isCleanroom07OrNewer();
+        supported = isDevOverride() || !isCleanroom07OrNewer();
         if (!supported) {
             System.out.println("[ShoulderFix] ========================================================");
             System.out.println("[ShoulderFix] Cleanroom 0.7.0+ detected.");
@@ -46,7 +55,12 @@ public final class ShoulderFixMixinPlugin implements IMixinConfigPlugin {
 
     /** @return true when the patch is allowed to inject on this loader. */
     public static boolean isSupported() {
-        return supported;
+        return supported == null || supported;
+    }
+
+    /** @return true when Mixin actually instantiated this plugin (onLoad ran). */
+    public static boolean wasPluginLoaded() {
+        return supported != null;
     }
 
     private static boolean isCleanroom07OrNewer() {
@@ -73,7 +87,7 @@ public final class ShoulderFixMixinPlugin implements IMixinConfigPlugin {
 
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
-        return supported;
+        return supported == null || supported;
     }
 
     @Override

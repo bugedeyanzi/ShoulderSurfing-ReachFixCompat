@@ -72,3 +72,15 @@ jar {
         }
     }
 }
+
+
+// The output classes must stay at Java 8 bytecode (major 52): Minecraft 1.12.2
+// does not guarantee a Java 25 runtime, and a newer class file fails with
+// UnsupportedClassVersionError before any of this mod's own guards can run.
+// The compiler toolchain stays at JDK 25; --release 8 also limits the API to 8.
+// afterEvaluate so the conventions plugin cannot overwrite the setting first.
+afterEvaluate {
+    tasks.withType(JavaCompile).configureEach {
+        options.release = 8
+    }
+}

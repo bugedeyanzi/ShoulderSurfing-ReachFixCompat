@@ -103,11 +103,11 @@ public class EntityRendererHookMixin {
 ```java
 ShoulderLook look = ShoulderHelper.shoulderSurfingLook(viewEntity, partialTicks, maxReach * maxReach);
 
-Vec3d start = viewEntity.getPositionEyes(partialTicks).add(look.headOffset());  // 眼睛 + 纵向头部偏移
+Vec3d start = viewEntity.getPositionEyes(partialTicks).add(look.headOffset());  // 眼睛 + 垂直于视线方向的头部偏移
 Vec3d end   = look.traceEndPos();                                              // 越肩视角算好的终点
 ```
 
-关键点：**起点不是摄像机位置**。Shoulder Surfing 的 `headOffset()` 只保留纵向分量，横向的肩位移由 `traceEndPos()` 承担。直接拿摄像机坐标当起点会算错，这一点在开发过程中推翻过一版实现。
+关键点：**起点不是摄像机位置**。Shoulder Surfing 的 `headOffset()` 保留的是摄像机偏移中**垂直于视线方向**的分量（横向 + 纵向都在里面）；沿视线方向的分量由 `traceEndPos()` 补回，所以 `eye + headOffset()` 到 `traceEndPos()` 的连线正好沿视线方向。直接拿摄像机坐标当起点会算错，这一点在开发过程中推翻过一版实现。
 
 剩下的实体射线沿用 Reach Fix 的 `getInteractionBoundingBox` / `calculateIntercept` 逻辑（具体到代码层面是移植，见 [THIRD-PARTY.md](THIRD-PARTY.md)），只把起点终点换掉，保证判定标准和原版一致。
 
@@ -274,11 +274,11 @@ When shoulder surfing is active:
 ```java
 ShoulderLook look = ShoulderHelper.shoulderSurfingLook(viewEntity, partialTicks, maxReach * maxReach);
 
-Vec3d start = viewEntity.getPositionEyes(partialTicks).add(look.headOffset());  // eyes + vertical head offset
+Vec3d start = viewEntity.getPositionEyes(partialTicks).add(look.headOffset());  // eyes + head offset perpendicular to the view direction
 Vec3d end   = look.traceEndPos();                                              // endpoint from Shoulder Surfing
 ```
 
-The important detail: **the origin is not the camera position.** `headOffset()` carries only the vertical component; the lateral shoulder displacement is already baked into `traceEndPos()`. Using the camera position as the origin produces wrong results — an earlier implementation did exactly that and had to be rewritten.
+The important detail: **the origin is not the camera position.** `headOffset()` is the component of the camera offset perpendicular to the view direction (both lateral and vertical); the component along the view direction is folded back in by `traceEndPos()`, so the segment runs exactly along the view direction. Using the camera position as the origin produces wrong results — an earlier implementation did exactly that and had to be rewritten.
 
 Entity raycasting reuses Reach Fix's `getInteractionBoundingBox` / `calculateIntercept` path — at the code level this is a port, not a call, see [THIRD-PARTY.md](THIRD-PARTY.md) — with only the origin and endpoint substituted, so reach thresholds stay identical to vanilla.
 

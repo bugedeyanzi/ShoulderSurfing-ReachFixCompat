@@ -60,7 +60,10 @@ public class ShoulderFix {
 
         if (reachFix && shoulderSurfing) {
             LOGGER.info("ShoulderFix loaded - Reach Fix and Shoulder Surfing both present");
-            if (!ShoulderFixMixinPlugin.isSupported()) {
+            if (!ShoulderFixMixinPlugin.wasPluginLoaded()) {
+                LOGGER.warn("ShoulderFix: the mixin plugin was never loaded -- the mixin config "
+                    + "was not read, no mixins were applied. Check the loader's MIXIN log lines.");
+            } else if (!ShoulderFixMixinPlugin.isSupported()) {
                 LOGGER.warn("ShoulderFix: this build does not support Cleanroom 0.7.0+ -- "
                     + "no mixins were applied, the mod is inert. "
                     + "Supported: Outlands 2026-11-11+ / Cleanroom 0.3.0 - 0.6.13");

@@ -16,6 +16,7 @@ import net.minecraft.world.World;
 import com.teamderpy.shouldersurfing.client.ShoulderHelper;
 import com.teamderpy.shouldersurfing.client.ShoulderHelper.ShoulderLook;
 import com.teamderpy.shouldersurfing.client.ShoulderInstance;
+import com.teamderpy.shouldersurfing.config.Config;
 
 /**
  * Rebuilds Reach Fix's trace from the shoulder-surfing origin.
@@ -51,7 +52,10 @@ public final class ShoulderFixCore {
     private static boolean activated = false;
 
     /** One-shot flag for the catch-all in {@link #recompute}. */
-    private static boolean loggedError = false;
+    private static boolean loggedRecomputeError = false;
+
+    /** One-shot flag for the shoulderSurfingLook catch. */
+    private static boolean loggedLookError = false;
 
     /**
      * @return the trace result to use, or {@code null} to let Reach Fix run unchanged.
@@ -62,8 +66,8 @@ public final class ShoulderFixCore {
         try {
             return doRecompute(viewEntity, player, hand, world, partialTicks);
         } catch (Throwable t) {
-            if (!loggedError) {
-                loggedError = true;
+            if (!loggedRecomputeError) {
+                loggedRecomputeError = true;
                 ShoulderFix.LOGGER.error(
                     "ShoulderFix: unexpected error, the patch now falls back to vanilla Reach Fix behaviour", t);
             }
@@ -84,10 +88,26 @@ public final class ShoulderFixCore {
             return null;
         }
 
+        // Shoulder Surfing only moves the interaction ray to the shoulder origin
+        // while the crosshair is NOT dynamic (InjectionDelegation
+        // #EntityRenderer_getMouseOver: doShoulderSurfing() && !isDynamic()).
+        // With a dynamic crosshair (ADAPTIVE + bow/potion/rod, or the DYNAMIC
+        // types) it draws the crosshair on the eye-ray hit point, so the
+        // interaction ray must stay at the eye: leave Reach Fix's logic alone.
+        if (Config.CLIENT == null || Config.CLIENT.getCrosshairType() == null
+                || Config.CLIENT.getCrosshairType().isDynamic()) {
+            return null;
+        }
+
         Vec3d eye = viewEntity.getPositionEyes(partialTicks);
         double blockReach = ReachFixUtil.getBlockReach(player, hand);
         double entityReach = ReachFixUtil.getEntityReach(player, hand);
         double maxReach = Math.max(blockReach, entityReach);
+        if (!(maxReach > 0.0D) || Double.isInfinite(maxReach)) {
+            // NaN / Inf / <= 0: a broken reach attribute falls back to Reach Fix
+            // instead of producing a degenerate MISS.
+            return null;
+        }
 
         ShoulderLook look;
         try {
@@ -95,8 +115,8 @@ public final class ShoulderFixCore {
         } catch (Throwable t) {
             // Logged once, not every tick: a broken Shoulder Surfing API must
             // leave a trace in latest.log instead of vanishing silently.
-            if (!loggedError) {
-                loggedError = true;
+            if (!loggedLookError) {
+                loggedLookError = true;
                 ShoulderFix.LOGGER.error(
                     "ShoulderFix: shoulderSurfingLook failed, falling back to vanilla Reach Fix behaviour", t);
             }

@@ -11,12 +11,20 @@ base {
 }
 
 repositories {
-    // mcp_stable 39-1.12 is only published as a pom-less zip (maven.minecraftforge.net),
-    // and the jsdu mirror that unimined adds 502s on the missing .pom — a 5xx aborts
-    // Gradle's repository search. Keep a local copy (zip + minimal pom) and look here first.
-    maven {
-        name = 'LocalMCP'
-        url = uri("${rootDir}/local-maven")
+    // mcp_stable 39-1.12 has no .pom upstream (forge maven serves only the zip) and the
+    // jsdu mirror that unimined adds 502s on it, which aborts Gradle's repository search.
+    // exclusiveContent makes Gradle resolve exactly this module from the local copy only,
+    // so no other repository (and in particular no mirror) is ever asked for it.
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = 'LocalMCP'
+                url = uri("${rootDir}/local-maven")
+            }
+        }
+        filter {
+            includeModule 'de.oceanlabs.mcp', 'mcp_stable'
+        }
     }
     maven {
         name = 'Outlands'

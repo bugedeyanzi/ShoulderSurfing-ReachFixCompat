@@ -42,6 +42,11 @@ repositories {
         name = 'Sponge'
         url = 'https://repo.spongepowered.org/maven/'
     }
+    // com.cleanroommc:anone (added by the conventions plugin) lives here.
+    maven {
+        name = 'CleanroomReleases'
+        url = 'https://repo.cleanroommc.com/releases/'
+    }
     mavenCentral()
 }
 
@@ -53,7 +58,7 @@ repositories {
 def dropBrokenMavens = {
     repositories.findAll { r ->
         def h = r.url?.host
-        h == 'nexus.jsdu.cn' || h == 'maven.cleanroommc.com' || h == 'repo.cleanroommc.com'
+        h == 'nexus.jsdu.cn' || h == 'maven.cleanroommc.com'
     }.each { repositories.remove(it) }
 }
 dropBrokenMavens()

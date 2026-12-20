@@ -50,6 +50,9 @@ repositories {
     mavenCentral()
 }
 
+// TEMPORARY (2026-12-20): the jsdu mirror answers 502 / times out, so both mirrors are
+// dropped here. Delete this block once the mirror is healthy again.
+//
 // The conventions plugin adds Cleanroom's maven (maven.cleanroommc.com), which
 // redirects to nexus.jsdu.cn, and unimined adds the jsdu mirror itself while
 // `unimined.minecraft` is evaluated. Those hosts currently answer 502 / read time out,
@@ -101,9 +104,9 @@ unimined.minecraft {
     // copy in SRG names is what actually runs inside Outlands/Forge.
     defaultRemapJar = false
     remappedJar = remap(tasks.named('jar').get()) {
+        // Base Mixin only: nothing here uses MixinExtras (@WrapOperation etc.).
         mixinRemap {
             enableBaseMixin()
-            enableMixinExtra()
         }
     }
 }
@@ -117,6 +120,10 @@ tasks.named('build').configure {
 dropBrokenMavens()
 
 jar {
+    // The `jar` task produces MCP-named classes (dev only); the remapped copy is the one
+    // that runs in game. Without this classifier both tasks write build/libs/<name>.jar, so
+    // the dev jar silently overwrites -- or is overwritten by -- the distributable.
+    archiveClassifier = 'dev'
     manifest {
         attributes 'MixinConfigs': 'mixins.shoulderfix.json'
     }

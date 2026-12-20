@@ -5,7 +5,8 @@
 > 启动、LoaderGate、mixin 注入、准星与交互、依赖版本锁、STPC 共存、整合包内共存全部通过，没有发现 bug。
 > 唯一已知的小问题：与「平滑视角切换」（STPC）同时开启时，视角过渡可能有轻微冲突。
 >
-> 测试用的构建是分支 `build/outlands-userdev` 的 `shoulderfix-0.2.1-build-outlands-userdev.17+run.53`
+> 测试用的构建是分支 `build/outlands-userdev` 的 `shoulderfix-0.2.1-build-outlands-userdev.17+run.53`，
+> 已改名为 `shoulderfix-0.2.1.jar` 发布在 [Releases 0.2.1](https://github.com/bugedeyanzi/ShoulderSurfing-ReachFixCompat/releases/tag/0.2.1)
 > （Outlands userdev 编译；源码与 0.2.0 相同，只换了编译链）。
 >
 > **Tested in-game on Outlands 0.13.2 (2026-12-20).**
@@ -15,8 +16,9 @@
 > clash slightly.
 >
 > The build that was tested is `shoulderfix-0.2.1-build-outlands-userdev.17+run.53` from the
-> `build/outlands-userdev` branch (compiled against Outlands userdev; same source as 0.2.0, only the
-> build toolchain changed).
+> `build/outlands-userdev` branch, published as `shoulderfix-0.2.1.jar` in
+> [Releases 0.2.1](https://github.com/bugedeyanzi/ShoulderSurfing-ReachFixCompat/releases/tag/0.2.1)
+> (compiled against Outlands userdev; same source as 0.2.0, only the build toolchain changed).
 
 修复 **Shoulder Surfing Reloaded**（越肩视角重制）与 **Reach Fix**（触及范围修正）同时安装时，屏幕准星指向与实际交互位置对不上的问题。
 
@@ -33,12 +35,11 @@
 
 ## ⬇ 下载 / Download
 
-**[下载 shoulderfix-0.2.0.jar](https://github.com/bugedeyanzi/ShoulderSurfing-ReachFixCompat/releases/download/0.2.0/shoulderfix-0.2.0.jar)** · 12,245 字节
+**[下载 shoulderfix-0.2.1.jar](https://github.com/bugedeyanzi/ShoulderSurfing-ReachFixCompat/releases/download/0.2.1/shoulderfix-0.2.1.jar)** · 11,611 字节
 
-旧版本（0.1.8 及以前）的 jar 已全部删除，只提供 0.2.0。
-本次实机测试用的是 `0.2.1` 构建（`build-outlands-userdev.17+run.53`，未发布 Release，仅分支 CI 产物）；它与 0.2.0 代码相同，只换了编译链。
+就是 2026-12-20 实机测试通过的那一份：Outlands userdev 编译，源码与 0.2.0 相同，只换了编译链。0.2.0 仍留在 Releases 页。
 
-**[Download shoulderfix-0.2.0.jar](https://github.com/bugedeyanzi/ShoulderSurfing-ReachFixCompat/releases/download/0.2.0/shoulderfix-0.2.0.jar)**
+**[Download shoulderfix-0.2.1.jar](https://github.com/bugedeyanzi/ShoulderSurfing-ReachFixCompat/releases/download/0.2.1/shoulderfix-0.2.1.jar)**
 
 ---
 
@@ -46,7 +47,7 @@
 >
 > | | |
 > |---|---|
-> | 下载 | **[shoulderfix-0.2.0.jar](https://github.com/bugedeyanzi/ShoulderSurfing-ReachFixCompat/releases/download/0.2.0/shoulderfix-0.2.0.jar)** · 12,245 字节 · 点一下直接下 |
+> | 下载 | **[shoulderfix-0.2.1.jar](https://github.com/bugedeyanzi/ShoulderSurfing-ReachFixCompat/releases/download/0.2.1/shoulderfix-0.2.1.jar)** · 11,611 字节 · 点一下直接下 |
 > | 编译 | ✅ 通过（GitHub Actions，BUILD SUCCESSFUL） |
 > | 实机测试 | ✅ **已通过**（2026-12-20，Outlands 0.13.2，整份测试清单） |
 > | 已知小问题 | ⚠ 与 STPC（平滑视角切换）同开时，视角过渡可能轻微冲突 |

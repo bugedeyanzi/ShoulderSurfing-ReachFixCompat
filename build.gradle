@@ -18,6 +18,10 @@ repositories {
     maven {
         name = 'MinecraftForge'
         url = 'https://maven.minecraftforge.net/'
+        metadataSources {
+            mavenPom()
+            artifact()
+        }
     }
     maven {
         name = 'Sponge'
@@ -26,16 +30,14 @@ repositories {
     mavenCentral()
 }
 
-// The conventions plugin adds Cleanroom's maven, which redirects to nexus.jsdu.cn.
-// A 5xx from a repository aborts Gradle's repository search (unlike a 404), so try
-// the direct repositories first.
-['MinecraftForge', 'Outlands', 'Sponge'].reverseEach { n ->
-    def r = repositories.findByName(n)
-    if (r != null) {
-        repositories.remove(r)
-        repositories.addFirst(r)
-    }
+// The conventions plugin adds Cleanroom's maven (maven.cleanroommc.com), which
+// redirects to nexus.jsdu.cn. That host currently answers 502, and Gradle aborts
+// its repository search on a 5xx (a 404 would just continue). Drop that repo.
+def brokenRepos = repositories.findAll { r ->
+    def h = r.url?.host
+    h == 'maven.cleanroommc.com' || h == 'nexus.jsdu.cn'
 }
+brokenRepos.each { repositories.remove(it) }
 
 dependencies {
     // Compile-time only: never bundled into the output jar.

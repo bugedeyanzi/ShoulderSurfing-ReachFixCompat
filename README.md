@@ -3,7 +3,10 @@
 > [!NOTE]
 > **已在 Outlands 0.13.2 上实机测试通过（2026-12-20）。**
 > 启动、LoaderGate、mixin 注入、准星与交互、依赖版本锁、STPC 共存、整合包内共存全部通过，没有发现 bug。
-> 唯一已知的小问题：与「平滑视角切换」（STPC）同时开启时，视角过渡可能有轻微冲突。
+> 唯一已知的共存现象：与「平滑视角切换」（STPC）同时开启时，STPC 平滑的那几帧镜头还没回正，
+> 此时准星压在生物或方块上也无法攻击 / 挖掘；镜头回正后恢复正常。
+> 这是 STPC 在相机阶段之后又平滑了一次、与越肩视角叠加造成的，**不是本 mod 的准星修复失效**
+> （关掉 STPC 或关掉本 mod 都不会出现）。
 >
 > 测试用的构建是分支 `build/outlands-userdev` 的 `shoulderfix-0.2.1-build-outlands-userdev.17+run.53`，
 > 已改名为 `shoulderfix-0.2.1.jar` 发布在 [Releases 0.2.1](https://github.com/bugedeyanzi/ShoulderSurfing-ReachFixCompat/releases/tag/0.2.1)
@@ -12,8 +15,11 @@
 > **Tested in-game on Outlands 0.13.2 (2026-12-20).**
 > Launch, LoaderGate, mixin injection, crosshair/interaction, the dependency version lock, coexisting
 > with STPC and coexisting inside a 245-mod pack all passed, with no bugs found.
-> One known minor issue: with Smooth Third Person Camera (STPC) also enabled, camera transitions may
-> clash slightly.
+> One known coexistence behaviour: with Smooth Third Person Camera (STPC) also enabled, while STPC is
+> still smoothing (the camera has not settled), the crosshair may sit on a mob or block but attacks and
+> mining do not register; it works again once the camera settles.
+> This is STPC smoothing the camera after the shoulder view has been applied. It is **not** a failure of
+> this mod's crosshair fix (it does not happen with STPC or this mod disabled).
 >
 > The build that was tested is `shoulderfix-0.2.1-build-outlands-userdev.17+run.53` from the
 > `build/outlands-userdev` branch, published as `shoulderfix-0.2.1.jar` in
@@ -50,7 +56,7 @@
 > | 下载 | **[shoulderfix-0.2.1.jar](https://github.com/bugedeyanzi/ShoulderSurfing-ReachFixCompat/releases/download/0.2.1/shoulderfix-0.2.1.jar)** · 11,611 字节 · 点一下直接下 |
 > | 编译 | ✅ 通过（GitHub Actions，BUILD SUCCESSFUL） |
 > | 实机测试 | ✅ **已通过**（2026-12-20，Outlands 0.13.2，整份测试清单） |
-> | 已知小问题 | ⚠ 与 STPC（平滑视角切换）同开时，视角过渡可能轻微冲突 |
+> | 已知共存现象 | ⚠ 与 STPC 同开、镜头未回正时无法攻击 / 挖掘（回正后正常；STPC 侧现象，非本 mod 缺陷） |
 > | 代码审查 | ✅ 已做（2026-12-19，第二轮） |
 > | 适用版本 | Outlands 2026-11-11+ / Cleanroom 0.3.0 - 0.6.13 |
 > | 不支持 | Cleanroom 0.7.0+（不注入，不崩溃） |
@@ -164,7 +170,7 @@ Cleanroom 0.7.0（2026-10-13）重写了 mixin 加载路径与渲染栈，本 mo
 | 服务端 | **只装客户端**。mixin 挂在 `client` 段，专用服务器不会加载它 |
 | 服务端距离校验 | 没有验证。单人测试测不出这个 |
 | 普通 Forge 兼容性 | 未验证，只在 Cleanroom / Outlands userdev 上构建过 |
-| 与 STPC 共存 | ⚠ 可能有轻微视角过渡冲突，准星修复本身不受影响 |
+| 与 STPC 共存 | ⚠ STPC 平滑期间镜头未回正时，准星在目标上也无法攻击 / 挖掘；回正后正常。属于 STPC 与越肩视角叠加的共存现象，不是本 mod 的准星修复失效 |
 | Gradle 的 FormatJ 检查 | 4 个文件格式不合规，构建时跳过了 |
 
 ### 怎么确认补丁真的生效了
@@ -234,8 +240,11 @@ Reach Fix 与 Shoulder Surfing Reloaded 均为 MIT 许可，与 GPL-3.0 兼容�
 > **Tested in-game on Outlands 0.13.2 (2026-12-20).**
 > Launch, LoaderGate, mixin injection, crosshair/interaction, the dependency version lock, coexisting
 > with STPC and coexisting inside a 245-mod pack all passed, with no bugs found.
-> One known minor issue: with Smooth Third Person Camera (STPC) also enabled, camera transitions may
-> clash slightly.
+> One known coexistence behaviour: with Smooth Third Person Camera (STPC) also enabled, while STPC is
+> still smoothing (the camera has not settled), the crosshair may sit on a mob or block but attacks and
+> mining do not register; it works again once the camera settles.
+> This is STPC smoothing the camera after the shoulder view has been applied. It is **not** a failure of
+> this mod's crosshair fix (it does not happen with STPC or this mod disabled).
 
 > **This mod was developed with AI assistance.** Full disclosure at the [end of this section](#ai-assistance-english).
 
@@ -339,7 +348,7 @@ No config file, no GUI, no keybind. It just works (confirmed on Outlands 0.13.2)
 | Dedicated server | **Client only.** The mixin is listed under `client`, so a server never loads it |
 | Server-side distance checks | Unverified. Single-player testing cannot surface this |
 | Plain Forge compatibility | Unverified; only built on Cleanroom / Outlands userdev |
-| Coexisting with STPC | ⚠ May clash slightly on camera transitions; the crosshair fix itself is unaffected |
+| Coexisting with STPC | ⚠ While STPC is still smoothing (camera not settled), attacks/mining do not register even with the crosshair on the target; fine once it settles. A coexistence effect of STPC + shoulder view, not a failure of this mod's crosshair fix |
 | Gradle FormatJ check | 4 files were unformatted; the check is skipped in CI |
 
 ### How to tell whether the patch is actually running

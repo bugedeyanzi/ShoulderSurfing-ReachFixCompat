@@ -97,6 +97,16 @@ unimined.minecraft {
     }
 }
 
+// unimined adds the jsdu mirror (and Cleanroom's maven) while `unimined.minecraft`
+// is evaluated. Those hosts are currently broken (502 / read timeouts), and any error
+// from a repository aborts Gradle's search instead of moving on. Everything this build
+// needs is reachable from the direct repositories, so drop them again here.
+def brokenRepos = repositories.findAll { r ->
+    def h = r.url?.host
+    h == 'nexus.jsdu.cn' || h == 'maven.cleanroommc.com' || h == 'repo.cleanroommc.com'
+}
+brokenRepos.each { repositories.remove(it) }
+
 jar {
     manifest {
         attributes 'MixinConfigs': 'mixins.shoulderfix.json'
@@ -110,13 +120,5 @@ jar {
 afterEvaluate {
     tasks.withType(JavaCompile).configureEach {
         options.release = 8
-    }
-    // --release 8 makes Gradle ask for JVM 8 variants on every classpath; the
-    // toolchain (and the outlands userdev) live on 25, so point them back at 25.
-    configurations.configureEach { c ->
-        def attr = org.gradle.api.attributes.java.TargetJvmVersion.TARGET_JVM_VERSION_ATTRIBUTE
-        if (c.attributes.getAttribute(attr) != null) {
-            c.attributes.attribute(attr, 25)
-        }
     }
 }

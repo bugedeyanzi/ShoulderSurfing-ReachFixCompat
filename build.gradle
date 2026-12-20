@@ -10,6 +10,22 @@ base {
     archivesName = mod_id
 }
 
+repositories {
+    maven {
+        name = 'Outlands'
+        url = 'https://maven.outlands.top/releases/'
+    }
+    maven {
+        name = 'MinecraftForge'
+        url = 'https://maven.minecraftforge.net/'
+    }
+    maven {
+        name = 'Sponge'
+        url = 'https://repo.spongepowered.org/maven/'
+    }
+    mavenCentral()
+}
+
 dependencies {
     // Compile-time only: never bundled into the output jar.
     // ReachFix  (MIT, Copyright (c) 2021 Meldexun)

@@ -26,6 +26,17 @@ repositories {
     mavenCentral()
 }
 
+// The conventions plugin adds Cleanroom's maven, which redirects to nexus.jsdu.cn.
+// A 5xx from a repository aborts Gradle's repository search (unlike a 404), so try
+// the direct repositories first.
+['MinecraftForge', 'Outlands', 'Sponge'].reverseEach { n ->
+    def r = repositories.findByName(n)
+    if (r != null) {
+        repositories.remove(r)
+        repositories.addFirst(r)
+    }
+}
+
 dependencies {
     // Compile-time only: never bundled into the output jar.
     // ReachFix  (MIT, Copyright (c) 2021 Meldexun)

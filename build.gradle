@@ -120,7 +120,9 @@ jar {
 // UnsupportedClassVersionError before any of this mod's own guards can run.
 // The compiler toolchain stays at JDK 25; --release 8 also limits the API to 8.
 afterEvaluate {
-    tasks.withType(JavaCompile).configureEach {
+    // Only the main sources must be Java 8 bytecode. Applying --release 8 to the test
+    // compilation makes Gradle ask for JVM 8 variants of junit (which needs 17+).
+    tasks.named('compileJava', JavaCompile).configure {
         options.release = 8
     }
 }

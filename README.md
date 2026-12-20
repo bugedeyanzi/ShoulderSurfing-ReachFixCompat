@@ -1,15 +1,22 @@
 # ShoulderSurfing ReachFix Compat
 
-> [!WARNING]
-> **这个 mod 还没有在游戏里测试过。**
-> 目前只验证了能编译通过。能不能启动、能不能真的修好准星错位、会不会崩溃，全都不知道。
-> 请不要装进你正在玩的存档，除非你接受它可能完全不起作用、甚至带来新问题的风险。
+> [!NOTE]
+> **已在 Outlands 0.13.2 上实机测试通过（2026-12-20）。**
+> 启动、LoaderGate、mixin 注入、准星与交互、依赖版本锁、STPC 共存、整合包内共存全部通过，没有发现 bug。
+> 唯一已知的小问题：与「平滑视角切换」（STPC）同时开启时，视角过渡可能有轻微冲突。
 >
-> **This mod has not been tested in-game.**
-> Compiling is the only thing that has been verified. Whether it launches, whether it actually
-> fixes the misalignment, whether it crashes - none of that is known.
-> Do not install it into a save you care about unless you accept that it may do nothing at all,
-> or make things worse.
+> 测试用的构建是分支 `build/outlands-userdev` 的 `shoulderfix-0.2.1-build-outlands-userdev.17+run.53`
+> （Outlands userdev 编译；源码与 0.2.0 相同，只换了编译链）。
+>
+> **Tested in-game on Outlands 0.13.2 (2026-12-20).**
+> Launch, LoaderGate, mixin injection, crosshair/interaction, the dependency version lock, coexisting
+> with STPC and coexisting inside a 245-mod pack all passed, with no bugs found.
+> One known minor issue: with Smooth Third Person Camera (STPC) also enabled, camera transitions may
+> clash slightly.
+>
+> The build that was tested is `shoulderfix-0.2.1-build-outlands-userdev.17+run.53` from the
+> `build/outlands-userdev` branch (compiled against Outlands userdev; same source as 0.2.0, only the
+> build toolchain changed).
 
 修复 **Shoulder Surfing Reloaded**（越肩视角重制）与 **Reach Fix**（触及范围修正）同时安装时，屏幕准星指向与实际交互位置对不上的问题。
 
@@ -29,6 +36,7 @@
 **[下载 shoulderfix-0.2.0.jar](https://github.com/bugedeyanzi/ShoulderSurfing-ReachFixCompat/releases/download/0.2.0/shoulderfix-0.2.0.jar)** · 12,245 字节
 
 旧版本（0.1.8 及以前）的 jar 已全部删除，只提供 0.2.0。
+本次实机测试用的是 `0.2.1` 构建（`build-outlands-userdev.17+run.53`，未发布 Release，仅分支 CI 产物）；它与 0.2.0 代码相同，只换了编译链。
 
 **[Download shoulderfix-0.2.0.jar](https://github.com/bugedeyanzi/ShoulderSurfing-ReachFixCompat/releases/download/0.2.0/shoulderfix-0.2.0.jar)**
 
@@ -40,7 +48,8 @@
 > |---|---|
 > | 下载 | **[shoulderfix-0.2.0.jar](https://github.com/bugedeyanzi/ShoulderSurfing-ReachFixCompat/releases/download/0.2.0/shoulderfix-0.2.0.jar)** · 12,245 字节 · 点一下直接下 |
 > | 编译 | ✅ 通过（GitHub Actions，BUILD SUCCESSFUL） |
-> | 实机测试 | ❌ **尚未进行** |
+> | 实机测试 | ✅ **已通过**（2026-12-20，Outlands 0.13.2，整份测试清单） |
+> | 已知小问题 | ⚠ 与 STPC（平滑视角切换）同开时，视角过渡可能轻微冲突 |
 > | 代码审查 | ✅ 已做（2026-12-19，第二轮） |
 > | 适用版本 | Outlands 2026-11-11+ / Cleanroom 0.3.0 - 0.6.13 |
 > | 不支持 | Cleanroom 0.7.0+（不注入，不崩溃） |
@@ -142,18 +151,19 @@ Cleanroom 0.7.0（2026-10-13）重写了 mixin 加载路径与渲染栈，本 mo
 2. 确保上面两个前置也在
 3. 启动游戏
 
-没有配置文件，没有 GUI，没有按键绑定。装上即生效——或者说，本该生效。
+没有配置文件，没有 GUI，没有按键绑定。装上即生效（已在 Outlands 0.13.2 上确认）。
 
 ## 七、已知限制
 
 | 项 | 状态 |
 |---|---|
-| 实机测试 | **没有做过**。只知道编译通过 |
-| 准星是否真能对齐 | 推理上应该对，没有实机证据 |
+| 实机测试 | ✅ 已做（2026-12-20，Outlands 0.13.2，整份测试清单通过，无 bug） |
+| 准星是否真能对齐 | ✅ 实机确认：越肩视角下准星与实际交互位置一致 |
 | 只针对上面两个具体版本 | 换版本会被 FML 的 `dependencies` 检查拦住 |
 | 服务端 | **只装客户端**。mixin 挂在 `client` 段，专用服务器不会加载它 |
 | 服务端距离校验 | 没有验证。单人测试测不出这个 |
-| 普通 Forge 兼容性 | 未验证，只在 Cleanroom 上构建过 |
+| 普通 Forge 兼容性 | 未验证，只在 Cleanroom / Outlands userdev 上构建过 |
+| 与 STPC 共存 | ⚠ 可能有轻微视角过渡冲突，准星修复本身不受影响 |
 | Gradle 的 FormatJ 检查 | 4 个文件格式不合规，构建时跳过了 |
 
 ### 怎么确认补丁真的生效了
@@ -219,10 +229,12 @@ Reach Fix 与 Shoulder Surfing Reloaded 均为 MIT 许可，与 GPL-3.0 兼容�
 
 # English
 
-> [!WARNING]
-> **This mod has not been tested in-game.** The only verified property is that it compiles.
-> Whether it launches, fixes anything, or crashes is unknown. Do not install it into a save
-> you care about unless you accept that risk.
+> [!NOTE]
+> **Tested in-game on Outlands 0.13.2 (2026-12-20).**
+> Launch, LoaderGate, mixin injection, crosshair/interaction, the dependency version lock, coexisting
+> with STPC and coexisting inside a 245-mod pack all passed, with no bugs found.
+> One known minor issue: with Smooth Third Person Camera (STPC) also enabled, camera transitions may
+> clash slightly.
 
 > **This mod was developed with AI assistance.** Full disclosure at the [end of this section](#ai-assistance-english).
 
@@ -313,19 +325,20 @@ The `dependencies` entry pins the exact versions (`reachfix@[1.1.3]`, `shoulders
 2. Make sure both dependencies above are present
 3. Launch
 
-No config file, no GUI, no keybind. It just works — or at least, it is supposed to.
+No config file, no GUI, no keybind. It just works (confirmed on Outlands 0.13.2).
 
 ## 7. Known limitations
 
 | Item | Status |
 |---|---|
-| In-game testing | **Not done.** Only verified to compile |
-| Whether the crosshair actually lines up | Should be correct by reasoning; no empirical evidence |
+| In-game testing | ✅ Done (2026-12-20, Outlands 0.13.2, full checklist passed, no bugs) |
+| Whether the crosshair actually lines up | ✅ Confirmed in-game: the crosshair matches the real interaction point |
 | Code review | Not performed by any third party |
 | Version range | Other versions are blocked by FML's `dependencies` check |
 | Dedicated server | **Client only.** The mixin is listed under `client`, so a server never loads it |
 | Server-side distance checks | Unverified. Single-player testing cannot surface this |
-| Plain Forge compatibility | Unverified; only built on Cleanroom |
+| Plain Forge compatibility | Unverified; only built on Cleanroom / Outlands userdev |
+| Coexisting with STPC | ⚠ May clash slightly on camera transitions; the crosshair fix itself is unaffected |
 | Gradle FormatJ check | 4 files were unformatted; the check is skipped in CI |
 
 ### How to tell whether the patch is actually running

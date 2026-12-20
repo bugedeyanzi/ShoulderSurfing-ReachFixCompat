@@ -85,6 +85,7 @@ tokenEnvoy {
 
 // Outlands userdev: the compile classpath is Outlands' patched Minecraft plus its
 // loader sources (top.outlands:outlands:<version>:userdev), via the unimined fork.
+def remappedJar
 unimined.minecraft {
     version "1.12.2"
 
@@ -96,14 +97,20 @@ unimined.minecraft {
         loader outlands_version
     }
 
+    // The `jar` task produces MCP-named classes for development; a second, remapped
+    // copy in SRG names is what actually runs inside Outlands/Forge.
     defaultRemapJar = false
-
-    remap(tasks.named('jar').get()) {
+    remappedJar = remap(tasks.named('jar').get()) {
         mixinRemap {
             enableBaseMixin()
             enableMixinExtra()
         }
     }
+}
+
+// With defaultRemapJar off, `build` does not pull the remap task in by itself.
+tasks.named('build').configure {
+    dependsOn(remappedJar)
 }
 
 // unimined has added its maven repositories by now; drop the broken ones again.
@@ -125,10 +132,4 @@ afterEvaluate {
     tasks.named('compileJava', JavaCompile).configure {
         options.release = 8
     }
-}
-
-// The conventions plugin's checkstyle profile does not match this code base (javadoc
-// summaries, jspecify nullness) and fails `build` on warnings. Not a compile gate.
-tasks.matching { it.name.startsWith('checkstyle') }.configureEach {
-    enabled = false
 }

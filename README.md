@@ -42,7 +42,7 @@
 
 ## ⬇ 下载 / Download
 
-**[下载 shoulderfix-0.2.2.jar](https://github.com/bugedeyanzi/ShoulderSurfing-ReachFixCompat/releases/download/0.2.2/shoulderfix-0.2.2.jar)** · 11,581 字节
+**[下载 shoulderfix-0.2.2.jar](https://github.com/bugedeyanzi/ShoulderSurfing-ReachFixCompat/releases/download/0.2.2/shoulderfix-0.2.2.jar)** · 11,513 字节
 
 代码与 2026-12-20 实机验收的 0.2.1 相同，只修了构建问题（开发版与发布版不再同名、去掉多余的 MixinExtras、CI 清理）。0.2.1 仍留在 Releases 页。
 
@@ -54,7 +54,7 @@
 >
 > | | |
 > |---|---|
-> | 下载 | **[shoulderfix-0.2.2.jar](https://github.com/bugedeyanzi/ShoulderSurfing-ReachFixCompat/releases/download/0.2.2/shoulderfix-0.2.2.jar)** · 11,581 字节 · 点一下直接下 |
+> | 下载 | **[shoulderfix-0.2.2.jar](https://github.com/bugedeyanzi/ShoulderSurfing-ReachFixCompat/releases/download/0.2.2/shoulderfix-0.2.2.jar)** · 11,513 字节 · 点一下直接下 |
 > | 编译 | ✅ 通过（GitHub Actions，BUILD SUCCESSFUL） |
 > | 实机测试 | ✅ **已通过**（2026-12-20，Outlands 0.13.2，整份测试清单） |
 > | 已知共存现象 | ⚠ 与 STPC 同开、镜头未回正时无法攻击 / 挖掘（回正后正常；STPC 侧现象，非本 mod 缺陷） |

@@ -1,15 +1,17 @@
 # ShoulderSurfing ReachFix Compat
 
-> [!WARNING]
-> **这个 mod 还没有在游戏里测试过。**
-> 目前只验证了能编译通过。能不能启动、能不能真的修好准星错位、会不会崩溃，全都不知道。
-> 请不要装进你正在玩的存档，除非你接受它可能完全不起作用、甚至带来新问题的风险。
+> [!NOTE]
+> **0.2.0 版本已通过实机测试验证（2026-12-20，Outlands 0.13.2）。**
+> 启动、LoaderGate、mixin 注入、准星与交互、依赖版本锁、STPC 共存、245 mod 整合包内共存全部通过，没有发现 bug。
+> 唯一已知的共存现象：与「平滑视角切换」（STPC）同时开启时，STPC 平滑的那几帧镜头还没回正，
+> 此时准星压在生物或方块上也无法攻击 / 挖掘；镜头回正后恢复正常（这是 STPC 侧的现象，不是本 mod 的准星修复失效）。
 >
-> **This mod has not been tested in-game.**
-> Compiling is the only thing that has been verified. Whether it launches, whether it actually
-> fixes the misalignment, whether it crashes - none of that is known.
-> Do not install it into a save you care about unless you accept that it may do nothing at all,
-> or make things worse.
+> **Version 0.2.0 has been verified in game (2026-12-20, Outlands 0.13.2).**
+> Launch, LoaderGate, mixin injection, crosshair/interaction, the dependency version lock, coexisting
+> with STPC and inside a 245-mod pack all passed, with no bugs found.
+> One known coexistence behaviour: with Smooth Third Person Camera (STPC) also enabled, while STPC is
+> still smoothing the camera, the crosshair may sit on a mob or block but attacks/mining do not register;
+> it recovers once the camera settles (an STPC-side effect, not a failure of this mod's crosshair fix).
 
 修复 **Shoulder Surfing Reloaded**（越肩视角重制）与 **Reach Fix**（触及范围修正）同时安装时，屏幕准星指向与实际交互位置对不上的问题。
 
@@ -40,7 +42,7 @@
 > |---|---|
 > | 下载 | **[shoulderfix-0.2.0.jar](https://github.com/bugedeyanzi/ShoulderSurfing-ReachFixCompat/releases/download/0.2.0/shoulderfix-0.2.0.jar)** · 12,245 字节 · 点一下直接下 |
 > | 编译 | ✅ 通过（GitHub Actions，BUILD SUCCESSFUL） |
-> | 实机测试 | ❌ **尚未进行** |
+> | 实机测试 | ✅ **已通过**（2026-12-20，Outlands 0.13.2） |
 > | 代码审查 | ✅ 已做（2026-12-19，第二轮） |
 > | 适用版本 | Outlands 2026-11-11+ / Cleanroom 0.3.0 - 0.6.13 |
 > | 不支持 | Cleanroom 0.7.0+（不注入，不崩溃） |
@@ -193,6 +195,8 @@ Reach Fix 与 Shoulder Surfing Reloaded 均为 MIT 许可，与 GPL-3.0 兼容�
 
 **本 mod 由 AI 辅助开发。**
 
+**本版本的代码审查与文档复核由 AI 助手与作者共同完成**：AI 助手逐条核对源码、构建产物与发布流程，作者判断哪些改动采纳，并执行游戏内验收。
+
 具体分工：
 
 | 环节 | 由谁完成 |
@@ -202,14 +206,15 @@ Reach Fix 与 Shoulder Surfing Reloaded 均为 MIT 许可，与 GPL-3.0 兼容�
 | Java 代码编写、Mixin 配置、Gradle 构建脚本、CI 工作流 | AI 助手 |
 | 代码调试（4 次构建失败的全部修复） | AI 助手 |
 | 文档撰写 | AI 助手 |
+| 代码审查、发布流程核对 | AI 助手 + 项目作者 |
 | 最终验证与验收 | 项目作者 |
 
 需要说明的是：
 
 - 文中所有关于 Reach Fix 与 Shoulder Surfing 内部行为的结论，均来自对 jar 字节码的反编译与对公开源码的查阅，不是推测
 - 所有 API 签名都经过实际编译验证——能编译通过即说明签名正确
-- **但游戏内行为尚未验证。** 编译通过不等于功能正确，请不要把本文档描述的效果当作既成事实
-- 代码没有经过第三方审查
+- **游戏内行为已在 Outlands 0.13.2 上验证（2026-12-20）。** 唯一已知的例外是与 STPC 同开时的镜头过渡现象
+- 代码审查由 AI 助手与项目作者共同完成，没有第三方审查
 
 如果你认为 AI 辅助开发的代码不适合进入你的整合包，这是合理的判断，本项目不对此做任何辩解。
 
@@ -365,6 +370,8 @@ Reach Fix and Shoulder Surfing Reloaded are both MIT-licensed, which is compatib
 
 **This mod was developed with AI assistance.**
 
+**Code review and documentation checks for this release were done by the AI assistant together with the author**: the assistant audited the sources, build output and release steps line by line, and the author decided which changes to accept and ran the in-game verification.
+
 Division of work:
 
 | Stage | Done by |
@@ -374,13 +381,14 @@ Division of work:
 | Java code, Mixin config, Gradle build scripts, CI workflow | AI assistant |
 | Debugging (all four build failures) | AI assistant |
 | Documentation | AI assistant |
+| Code review, release-step checks | AI assistant + the project author |
 | Final verification and acceptance | The project author |
 
 To be clear:
 
 - Every claim about the internals of Reach Fix and Shoulder Surfing comes from decompiled bytecode and public source code, not guesswork
 - Every API signature was validated by actually compiling against the libraries
-- **In-game behaviour has not been verified.** Compiling is not the same as working. Do not treat anything here as a confirmed result
-- The code has not been reviewed by any third party
+- **In-game behaviour has been verified on Outlands 0.13.2 (2026-12-20).** The only known exception is the camera-transition behaviour when STPC is also installed
+- Code review was done by the AI assistant together with the project author; no third party reviewed it
 
 If you consider AI-assisted code unsuitable for your modpack, that is a reasonable position, and this project makes no argument against it.

@@ -60,7 +60,7 @@
 > |---|---|
 > | 下载 | **[shoulderfix-0.2.3.jar](https://github.com/bugedeyanzi/ShoulderSurfing-ReachFixCompat/releases/download/0.2.3/shoulderfix-0.2.3.jar)** · 12,053 字节 · 点一下直接下 |
 > | 编译 | ✅ 通过（GitHub Actions，BUILD SUCCESSFUL） |
-> | 实机测试 | ✅ **已通过**（2026-12-20，Outlands 0.13.2，整份测试清单） |
+> | 实机测试 | ✅ **已通过**（2026-12-20 整份测试清单；0.2.3 复测 2026-12-25，含 stg 共存；Outlands 0.13.2） |
 > | 已知共存现象 | ⚠ 与 STPC 同开、镜头未回正时无法攻击 / 挖掘（回正后正常；STPC 侧现象，非本 mod 缺陷） |
 > | 与 stg（穿草攻击）共存 | ✅ 已实机验证（2026-12-25）：stg 本身与越肩视角不兼容，装上本 mod 后两者同时正常 |
 > | 代码审查 | ✅ 已做（2026-12-19，第二轮） |
@@ -178,7 +178,7 @@ Cleanroom 0.7.0（2026-10-13）重写了 mixin 加载路径与渲染栈，本 mo
 
 | 项 | 状态 |
 |---|---|
-| 实机测试 | ✅ 已做（2026-12-20，Outlands 0.13.2，整份测试清单通过，无 bug） |
+| 实机测试 | ✅ 已做（2026-12-20 整份测试清单；0.2.3 复测 2026-12-25，含 stg 共存；Outlands 0.13.2） |
 | 准星是否真能对齐 | ✅ 实机确认：越肩视角下准星与实际交互位置一致 |
 | 只针对上面两个具体版本 | 换版本会被 FML 的 `dependencies` 检查拦住 |
 | 服务端 | **只装客户端**。mixin 挂在 `client` 段，专用服务器不会加载它 |
@@ -240,7 +240,7 @@ Reach Fix 与 Shoulder Surfing Reloaded 均为 MIT 许可，与 GPL-3.0 兼容�
 
 - 文中所有关于 Reach Fix 与 Shoulder Surfing 内部行为的结论，均来自对 jar 字节码的反编译与对公开源码的查阅，不是推测
 - 所有 API 签名都经过实际编译验证——能编译通过即说明签名正确
-- **但游戏内行为尚未验证。** 编译通过不等于功能正确，请不要把本文档描述的效果当作既成事实
+- **游戏内行为已经实机验证。** 0.2.3 在 Outlands 0.13.2 上实测通过（2026-12-25，含与 SwingThroughGrass 共存；0.2.1 于 2026-12-20 跑过整份测试清单）
 - 代码没有经过第三方审查
 
 如果你认为 AI 辅助开发的代码不适合进入你的整合包，这是合理的判断，本项目不对此做任何辩解。
@@ -358,7 +358,7 @@ No config file, no GUI, no keybind. It just works (confirmed on Outlands 0.13.2)
 
 | Item | Status |
 |---|---|
-| In-game testing | ✅ Done (2026-12-20, Outlands 0.13.2, full checklist passed, no bugs) |
+| In-game testing | ✅ Done (2026-12-20 full checklist; 0.2.3 re-tested 2026-12-25 with stg; Outlands 0.13.2) |
 | Whether the crosshair actually lines up | ✅ Confirmed in-game: the crosshair matches the real interaction point |
 | Code review | Not performed by any third party |
 | Version range | Other versions are blocked by FML's `dependencies` check |
@@ -421,7 +421,7 @@ To be clear:
 
 - Every claim about the internals of Reach Fix and Shoulder Surfing comes from decompiled bytecode and public source code, not guesswork
 - Every API signature was validated by actually compiling against the libraries
-- **In-game behaviour has not been verified.** Compiling is not the same as working. Do not treat anything here as a confirmed result
+- **In-game behaviour has been verified.** 0.2.3 was tested on Outlands 0.13.2 (2026-12-25, including coexistence with SwingThroughGrass; 0.2.1 passed the full checklist on 2026-12-20)
 - The code has not been reviewed by any third party
 
 If you consider AI-assisted code unsuitable for your modpack, that is a reasonable position, and this project makes no argument against it.

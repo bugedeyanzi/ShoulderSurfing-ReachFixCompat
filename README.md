@@ -12,6 +12,8 @@
 > 已改名为 `shoulderfix-0.2.1.jar` 发布在 [Releases 0.2.1](https://github.com/bugedeyanzi/ShoulderSurfing-ReachFixCompat/releases/tag/0.2.1)；0.2.2 是同一份代码的构建修复版。
 > （Outlands userdev 编译；源码与 0.2.0 相同，只换了编译链）。
 >
+> **0.2.3 实机验证（2026-12-25）：与 SwingThroughGrass（stg，穿草攻击）共存通过。** stg 本身与越肩视角不兼容；装上本 mod 后，穿草攻击和越肩视角同时正常。
+>
 > **Tested in-game on Outlands 0.13.2 (2026-12-20).**
 > Launch, LoaderGate, mixin injection, crosshair/interaction, the dependency version lock, coexisting
 > with STPC and coexisting inside a 245-mod pack all passed, with no bugs found.
@@ -26,6 +28,8 @@
 > [Releases 0.2.1](https://github.com/bugedeyanzi/ShoulderSurfing-ReachFixCompat/releases/tag/0.2.1).
 > 0.2.2 is the same code with build fixes only.
 > (compiled against Outlands userdev; same source as 0.2.0, only the build toolchain changed).
+>
+> **0.2.3 verified in-game (2026-12-25): coexists with SwingThroughGrass (stg).** stg on its own is incompatible with the shoulder view; with this mod installed, attacking through grass and the shoulder view both work.
 
 修复 **Shoulder Surfing Reloaded**（越肩视角重制）与 **Reach Fix**（触及范围修正）同时安装时，屏幕准星指向与实际交互位置对不上的问题。
 
@@ -42,11 +46,11 @@
 
 ## ⬇ 下载 / Download
 
-**[下载 shoulderfix-0.2.2.jar](https://github.com/bugedeyanzi/ShoulderSurfing-ReachFixCompat/releases/download/0.2.2/shoulderfix-0.2.2.jar)** · 11,513 字节
+**[下载 shoulderfix-0.2.3.jar](https://github.com/bugedeyanzi/ShoulderSurfing-ReachFixCompat/releases/download/0.2.3/shoulderfix-0.2.3.jar)** · 12,053 字节
 
-代码与 2026-12-20 实机验收的 0.2.1 相同，只修了构建问题（开发版与发布版不再同名、去掉多余的 MixinExtras、CI 清理）。0.2.1 仍留在 Releases 页。
+在 0.2.2 基础上加了 **SwingThroughGrass（stg，穿草攻击）兼容**：stg 本身与越肩视角不兼容；装上本 mod 后，「穿草攻击」和越肩视角同时正常（2026-12-25 实机验证）。0.2.2 / 0.2.1 仍留在 Releases 页。
 
-**[Download shoulderfix-0.2.2.jar](https://github.com/bugedeyanzi/ShoulderSurfing-ReachFixCompat/releases/download/0.2.2/shoulderfix-0.2.2.jar)**
+**[Download shoulderfix-0.2.3.jar](https://github.com/bugedeyanzi/ShoulderSurfing-ReachFixCompat/releases/download/0.2.3/shoulderfix-0.2.3.jar)**
 
 ---
 
@@ -54,10 +58,11 @@
 >
 > | | |
 > |---|---|
-> | 下载 | **[shoulderfix-0.2.2.jar](https://github.com/bugedeyanzi/ShoulderSurfing-ReachFixCompat/releases/download/0.2.2/shoulderfix-0.2.2.jar)** · 11,513 字节 · 点一下直接下 |
+> | 下载 | **[shoulderfix-0.2.3.jar](https://github.com/bugedeyanzi/ShoulderSurfing-ReachFixCompat/releases/download/0.2.3/shoulderfix-0.2.3.jar)** · 12,053 字节 · 点一下直接下 |
 > | 编译 | ✅ 通过（GitHub Actions，BUILD SUCCESSFUL） |
 > | 实机测试 | ✅ **已通过**（2026-12-20，Outlands 0.13.2，整份测试清单） |
 > | 已知共存现象 | ⚠ 与 STPC 同开、镜头未回正时无法攻击 / 挖掘（回正后正常；STPC 侧现象，非本 mod 缺陷） |
+> | 与 stg（穿草攻击）共存 | ✅ 已实机验证（2026-12-25）：stg 本身与越肩视角不兼容，装上本 mod 后两者同时正常 |
 > | 代码审查 | ✅ 已做（2026-12-19，第二轮） |
 > | 适用版本 | Outlands 2026-11-11+ / Cleanroom 0.3.0 - 0.6.13（未验证） |
 > | 不支持 | Cleanroom 0.7.0+（不注入，不崩溃） |
@@ -128,6 +133,12 @@ Vec3d end   = look.traceEndPos();                                              /
 
 剩下的实体射线沿用 Reach Fix 的 `getInteractionBoundingBox` / `calculateIntercept` 逻辑（具体到代码层面是移植，见 [THIRD-PARTY.md](THIRD-PARTY.md)），只把起点终点换掉，保证判定标准和原版一致。
 
+### 与 SwingThroughGrass（stg，穿草攻击）兼容（0.2.3 起）
+
+SwingThroughGrass 监听 `PlayerInteractEvent.LeftClickBlock`：点到没有碰撞箱的方块（草、花……）时，它用玩家眼睛位置加视线方向再射 4.5 格去找实体。越肩视角下准星射线从偏移过的相机出发，两条射线平行但错开——stg 那条会打空。
+
+0.2.3 的 `pick()` 在 `Loader.isModLoaded("stg")` 时加了一条规则：准星射线命中的方块如果满足 stg 的判定（`getCollisionBoundingBox(...) == Block.NULL_AABB`），且后方实体在实体触及距离内，就选实体而不是草方块。没装 stg 时行为不变。
+
 ## 四、支持范围
 
 | 加载器 | 版本 | 状态 |
@@ -173,7 +184,8 @@ Cleanroom 0.7.0（2026-10-13）重写了 mixin 加载路径与渲染栈，本 mo
 | 服务端 | **只装客户端**。mixin 挂在 `client` 段，专用服务器不会加载它 |
 | 服务端距离校验 | 没有验证。单人测试测不出这个 |
 | 普通 Forge 兼容性 | 未验证，只在 Cleanroom / Outlands userdev 上构建过 |
-| 与 STPC 共存 | ⚠ STPC 平滑期间镜头未回正时，准星在目标上也无法攻击 / 挖掘；回正后正常。属于 STPC 与越肩视角叠加的共存现象，不是本 mod 的准星修复失效 |
+| 与 STPC 共存 | ⚠ STPC 平滑期间镜头未回正时，准星在目标上也全部无法攻击 / 挖掘；回正后正常。属于 STPC 与越肩视角叠加的共存现象，不是本 mod 的准星修复失效 |
+| 与 stg（穿草攻击）共存 | ✅ 已实机验证（2026-12-25）：stg 本身与越肩视角不兼容，装上本 mod 后「穿草攻击」与越肩视角同时正常 |
 | Gradle 的 FormatJ 检查 | 4 个文件格式不合规，构建时跳过了 |
 
 ### 怎么确认补丁真的生效了
@@ -354,6 +366,7 @@ No config file, no GUI, no keybind. It just works (confirmed on Outlands 0.13.2)
 | Server-side distance checks | Unverified. Single-player testing cannot surface this |
 | Plain Forge compatibility | Unverified; only built on Cleanroom / Outlands userdev |
 | Coexisting with STPC | ⚠ While STPC is still smoothing (camera not settled), attacks/mining do not register even with the crosshair on the target; fine once it settles. A coexistence effect of STPC + shoulder view, not a failure of this mod's crosshair fix |
+| Coexisting with stg (SwingThroughGrass) | ✅ Verified in-game (2026-12-25): stg alone is incompatible with the shoulder view; with this mod installed both work together |
 | Gradle FormatJ check | 4 files were unformatted; the check is skipped in CI |
 
 ### How to tell whether the patch is actually running

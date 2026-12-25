@@ -30,13 +30,13 @@ jobs:
       - name: Set up JDK 8 (unimined MCP step)
         uses: actions/setup-java@v4
         with:
-          distribution: temurin
+          distribution: zulu
           java-version: '8'
 
       - name: Set up JDK 25 (Gradle launcher)
         uses: actions/setup-java@v4
         with:
-          distribution: temurin
+          distribution: zulu
           java-version: '25'
 
       - name: Show toolchain

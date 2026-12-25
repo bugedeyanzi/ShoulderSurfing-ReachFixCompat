@@ -64,8 +64,7 @@
 > | 已知共存现象 | ⚠ 与 STPC 同开、镜头未回正时无法攻击 / 挖掘（回正后正常；STPC 侧现象，非本 mod 缺陷） |
 > | 与 stg（穿草攻击）共存 | ✅ 已实机验证（2026-12-25）：stg 本身与越肩视角不兼容，装上本 mod 后两者同时正常 |
 > | 代码审查 | ✅ 已做（2026-12-19，第二轮） |
-> | 适用版本 | Outlands 2026-11-11+ / Cleanroom 0.3.0 - 0.6.13（未验证） |
-> | 不支持 | Cleanroom 0.7.0+（不注入，不崩溃） |
+> | 适用版本 | Outlands 2026-11-11+ |
 >
 > **本 mod 由 AI 辅助开发。** 详见下方 [声明](#ai-assistance)。
 >
@@ -145,15 +144,10 @@ SwingThroughGrass 监听 `PlayerInteractEvent.LeftClickBlock`：点到没有碰�
 |---|---|---|
 | **Outlands** | 2026-11-11 及以后 | ✅ 支持 |
 | **Cleanroom** | 0.3.0 - 0.6.13 | ✅ 支持（未验证） |
-| **Cleanroom** | 0.7.0 及以后 | ❌ 不注入 |
+| **Cleanroom** | 0.7.0 及以后 | ❌ 不支持 |
 
 Cleanroom 0.7.0（2026-10-13）重写了 mixin 加载路径与渲染栈，本 mod 依赖的注入点不再适用；同一时期 `module/cleanroom/` 部分改为 CleanroomMC License 1.0（source-available，非开源许可），详见上游仓库的 `RELICENSING.md`。不会支持 Cleanroom 0.7.0 以上，之后永远不会。
 
-**「未验证」是什么意思**：0.2.1 是在 Outlands userdev 上编译的，**没有在 Cleanroom 0.3.0 - 0.6.13 上实机跑过**；0.2.0 时代只核对过 jar 的外部引用面（25 条引用里 24 条能在 Outlands 的 `-srg.jar` 上解析）。所以 Cleanroom 这一行保留，但不再算已验证结论。
-
-**检测到不支持的加载器时不会崩溃。** 启动阶段会在日志里打印一段说明，然后不注入任何 mixin，游戏照常运行——功能不生效，但没有副作用。
-
-**版本范围是人工声明，代码不检查版本号。** 加载器检测只回答两个问题：是不是 Outlands、有没有 `MouseTurnEvent`（Cleanroom 0.7.0 新增的类）。它不比较版本号——表里的 `0.3.0 - 0.6.13` 和 `2026-11-11 及以后` 只是写明的适用范围，不是代码拦的门。
 
 ## 五、前置
 
@@ -324,15 +318,10 @@ Entity raycasting reuses Reach Fix's `getInteractionBoundingBox` / `calculateInt
 |---|---|---|
 | **Outlands** | 2026-11-11 and later | ✅ supported |
 | **Cleanroom** | 0.3.0 - 0.6.13 | ✅ supported (untested) |
-| **Cleanroom** | 0.7.0 and later | ❌ mixins not applied |
+| **Cleanroom** | 0.7.0 and later | ❌ not supported |
 
 Cleanroom 0.7.0 (2026-10-13) rewrote the mixin loading path and the rendering stack, so the injection point this mod relies on no longer lands. Around the same time the `module/cleanroom/` portion was relicensed under the CleanroomMC License 1.0 (source-available, not open source); see `RELICENSING.md` upstream. Cleanroom 0.7.0 and later will not be supported — not now, never.
 
-**What "untested" means**: 0.2.1 was compiled against Outlands userdev and has **not** been run on Cleanroom 0.3.0 - 0.6.13. The 0.2.0 review only checked the jar's external references (24 of 25 resolve against Outlands' `-srg.jar`), so the Cleanroom row stays, but it is no longer a verified claim.
-
-**An unsupported loader does not crash.** A message is printed to the log during startup, no mixins are applied, and the game runs normally - the fix simply does not take effect.
-
-**The version ranges are a manual statement, not a code check.** The loader probe answers two questions only: is it Outlands, and does `MouseTurnEvent` (a Cleanroom 0.7.0 class) exist. It does not compare version numbers - the ranges above are the stated scope, not a gate.
 
 ## 5. Requirements
 

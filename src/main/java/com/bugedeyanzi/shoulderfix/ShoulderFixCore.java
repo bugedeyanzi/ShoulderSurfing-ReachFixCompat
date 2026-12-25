@@ -6,12 +6,15 @@ import meldexun.reachfix.util.ReachFixUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.block.state.IBlockState;
 import net.minecraft.util.EnumHand;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.RayTraceResult;
 import net.minecraft.util.math.RayTraceResult.Type;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
+import net.minecraft.block.Block;
+import net.minecraftforge.fml.common.Loader;
 
 import com.teamderpy.shouldersurfing.client.ShoulderHelper;
 import com.teamderpy.shouldersurfing.client.ShoulderHelper.ShoulderLook;
@@ -153,20 +156,33 @@ public final class ShoulderFixCore {
         RayTraceResult pointedEntity = EntityRayTrace.trace(
                 viewEntity, world, eye, start, end, partialTicks);
 
-        return pick(start, pointedBlock, pointedEntity, blockReach, entityReach, end);
+        return pick(world, start, pointedBlock, pointedEntity, blockReach, entityReach, end);
     }
 
     /**
      * Same precedence rules as Reach Fix's {@code pointedObject}: nearer hit wins,
      * each still has to be inside its own reach budget.
      */
-    private static RayTraceResult pick(Vec3d start,
+    private static RayTraceResult pick(World world, Vec3d start,
                                        @Nullable RayTraceResult block,
                                        @Nullable RayTraceResult entity,
                                        double blockReach, double entityReach,
                                        Vec3d end) {
         boolean hasBlock = !isNullOrMiss(block);
         boolean hasEntity = !isNullOrMiss(entity);
+
+        // SwingThroughGrass (stg) compatibility. STG lets a left click pass
+        // through blocks without a collision box (tall grass, flowers, ...):
+        // while such a block is clicked it traces again from the player's eye
+        // and attacks the entity it finds. In shoulder view that eye-origin
+        // ray is parallel to, but offset from, the crosshair ray, so STG's
+        // own re-trace misses what the crosshair is on. Apply STG's rule to
+        // our camera ray instead: a NULL_AABB block never shields an entity
+        // that is within reach. When STG is not installed nothing changes.
+        if (hasBlock && hasEntity && stgLoaded() && isUncollidable(world, block)
+                && start.squareDistanceTo(entity.hitVec) < entityReach * entityReach) {
+            return entity;
+        }
 
         if (hasBlock && hasEntity) {
             double distBlock = start.squareDistanceTo(block.hitVec);
@@ -193,6 +209,37 @@ public final class ShoulderFixCore {
 
     static boolean isNullOrMiss(@Nullable RayTraceResult result) {
         return result == null || result.typeOfHit == Type.MISS;
+    }
+
+    /**
+     * Whether SwingThroughGrass is loaded. Cached lazily: this class can be
+     * touched from the Reach Fix hook long before any mod list is iterated.
+     */
+    private static int stgState = 0;
+
+    private static boolean stgLoaded() {
+        if (stgState == 0) {
+            stgState = Loader.isModLoaded("stg") ? 2 : 1;
+        }
+        return stgState == 2;
+    }
+
+    /**
+     * Same test STG uses to decide a click may pass through a block:
+     * {@code getCollisionBoundingBox(...) == Block.NULL_AABB}. Tall grass,
+     * flowers and other plants have a hit shape (so the block ray hits them)
+     * but no collision box.
+     */
+    private static boolean isUncollidable(@Nullable World world, @Nullable RayTraceResult blockHit) {
+        if (world == null || blockHit == null || blockHit.typeOfHit != Type.BLOCK) {
+            return false;
+        }
+        BlockPos pos = blockHit.getBlockPos();
+        if (pos == null) {
+            return false;
+        }
+        IBlockState state = world.getBlockState(pos).getActualState(world, pos);
+        return state.getCollisionBoundingBox(world, pos) == Block.NULL_AABB;
     }
 
     private ShoulderFixCore() {

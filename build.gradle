@@ -1,7 +1,7 @@
 plugins {
     id 'java'
-    id 'com.cleanroommc.cleanroomgradle'
     id 'com.cleanroommc.conventions' version '1.4.0'
+    id 'top.outlands.unimined' version '1.4.50'
 }
 
 group = root_package
@@ -10,27 +10,63 @@ base {
     archivesName = mod_id
 }
 
-def accessTransformerNames = access_transformers.tokenize()
-
 repositories {
+    // mcp_stable 39-1.12 has no .pom upstream (forge maven serves only the zip) and the
+    // jsdu mirror that unimined adds 502s on it, which aborts Gradle's repository search.
+    // exclusiveContent makes Gradle resolve exactly this module from the local copy only,
+    // so no other repository (and in particular no mirror) is ever asked for it.
     exclusiveContent {
         forRepository {
             maven {
-                name 'CleanroomMC'
-                url 'https://maven.cleanroommc.com'
+                name = 'LocalMCP'
+                url = uri("${rootDir}/local-maven")
             }
         }
         filter {
-            includeGroup 'mezz'
+            includeModule 'de.oceanlabs.mcp', 'mcp_stable'
         }
     }
+    maven {
+        name = 'Outlands'
+        url = 'https://maven.outlands.top/releases/'
+    }
+    maven {
+        name = 'MinecraftForge'
+        url = 'https://maven.minecraftforge.net/'
+        metadataSources {
+            mavenPom()
+            artifact()
+        }
+    }
+    maven {
+        name = 'Sponge'
+        url = 'https://repo.spongepowered.org/maven/'
+    }
+    // com.cleanroommc:anone (added by the conventions plugin) lives here.
+    maven {
+        name = 'CleanroomReleases'
+        url = 'https://repo.cleanroommc.com/releases/'
+    }
+    mavenCentral()
 }
 
-dependencies {
-    implementation cleanroom.userdev(cleanroom_version) {
-        accessTransformers.from(accessTransformerNames.collect { "src/main/resources/META-INF/$it" })
-    }
+// TEMPORARY (2026-12-20): the jsdu mirror answers 502 / times out, so both mirrors are
+// dropped here. Delete this block once the mirror is healthy again.
+//
+// The conventions plugin adds Cleanroom's maven (maven.cleanroommc.com), which
+// redirects to nexus.jsdu.cn, and unimined adds the jsdu mirror itself while
+// `unimined.minecraft` is evaluated. Those hosts currently answer 502 / read time out,
+// and any error from a repository aborts Gradle's search (a 404 would just continue).
+// Everything this build needs is reachable from the direct repositories, so drop them.
+def dropBrokenMavens = {
+    repositories.findAll { r ->
+        def h = r.url?.host
+        h == 'nexus.jsdu.cn' || h == 'maven.cleanroommc.com'
+    }.each { repositories.remove(it) }
+}
+dropBrokenMavens()
 
+dependencies {
     // Compile-time only: never bundled into the output jar.
     // ReachFix  (MIT, Copyright (c) 2021 Meldexun)
     // ShoulderSurfing Reloaded (MIT, Copyright (c) Exopandora)
@@ -44,52 +80,73 @@ conventions {
     }
 }
 
-cleanroom {
-    runs {
-        client {
-            configure {
-                username = minecraft_username
-            }
-        }
-        server {
-            configure {
-            }
-        }
-    }
-}
-
 tokenEnvoy {
     set 'MOD_VERSION', project.version
     set 'MOD_AUTHORS', mod_authors.tokenize(',')*.trim().join('", "')
     set file('tokens.properties')
 }
 
-jar {
-    manifest {
-        attributes 'MixinConfigs': 'mixins.shoulderfix.json'
-        if (accessTransformerNames) {
-            attributes 'FMLAT': accessTransformerNames.join(' ')
+// Outlands userdev: the compile classpath is Outlands' patched Minecraft plus its
+// loader sources (top.outlands:outlands:<version>:userdev), via the unimined fork.
+def remappedJar
+unimined.minecraft {
+    version "1.12.2"
+
+    mappings {
+        mcp("stable", "39-1.12")
+    }
+
+    outlands {
+        loader outlands_version
+    }
+
+    // The `jar` task produces MCP-named classes for development; a second, remapped
+    // copy in SRG names is what actually runs inside Outlands/Forge.
+    defaultRemapJar = false
+    remappedJar = remap(tasks.named('jar').get()) {
+        // Base Mixin only: nothing here uses MixinExtras (@WrapOperation etc.).
+        mixinRemap {
+            enableBaseMixin()
         }
     }
 }
 
+// With defaultRemapJar off, neither `build` nor `assemble` pulls the remap task in by
+// themselves; `assemble` alone would hand out the dev jar with no runnable one.
+tasks.named('build').configure {
+    dependsOn(remappedJar)
+}
+tasks.named('assemble').configure {
+    dependsOn(remappedJar)
+}
+
+// unimined has added its maven repositories by now; drop the broken ones again.
+dropBrokenMavens()
+
+jar {
+    // The `jar` task produces MCP-named classes (dev only); the remapped copy is the one
+    // that runs in game. Without this classifier both tasks write build/libs/<name>.jar, so
+    // the dev jar silently overwrites -- or is overwritten by -- the distributable.
+    archiveClassifier = 'dev'
+    manifest {
+        attributes 'MixinConfigs': 'mixins.shoulderfix.json'
+    }
+}
 
 // The output classes must stay at Java 8 bytecode (major 52): Minecraft 1.12.2
 // does not guarantee a Java 25 runtime, and a newer class file fails with
 // UnsupportedClassVersionError before any of this mod's own guards can run.
 // The compiler toolchain stays at JDK 25; --release 8 also limits the API to 8.
-// afterEvaluate so the conventions plugin cannot overwrite the setting first.
 afterEvaluate {
-    tasks.withType(JavaCompile).configureEach {
+    // Only the main sources must be Java 8 bytecode. Applying --release 8 to the test
+    // compilation makes Gradle ask for JVM 8 variants of junit (which needs 17+).
+    tasks.named('compileJava', JavaCompile).configure {
         options.release = 8
     }
-    // cleanroom-userdev / junit are published with newer JVM attributes. --release 8
-    // makes Gradle ask for JVM 8 variants on every classpath; point them back at 25
-    // (the toolchain the project actually compiles on).
-    configurations.configureEach { c ->
-        def attr = org.gradle.api.attributes.java.TargetJvmVersion.TARGET_JVM_VERSION_ATTRIBUTE
-        if (c.attributes.getAttribute(attr) != null) {
-            c.attributes.attribute(attr, 25)
-        }
-    }
+}
+
+// The conventions plugin's checkstyle profile does not match this code base (javadoc
+// summaries, jspecify nullness) and floods `check` with warnings. Not a compile gate.
+tasks.matching { it.name.startsWith('checkstyle') }.configureEach {
+    enabled = false
 }

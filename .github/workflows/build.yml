@@ -2,7 +2,7 @@ name: Build
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main, build/outlands-userdev ]
   workflow_dispatch:
 
 permissions:
@@ -25,18 +25,18 @@ jobs:
           fetch-depth: 0
           fetch-tags: true
 
-      # reobfJar runs the Forge renamer, which requests a Java 8 toolchain.
-      # ubuntu-latest ships only 25, so install 8 explicitly.
-      - name: Set up JDK 8 (reobf toolchain)
+      # unimined's MCP config step asks Gradle for a Java 8 toolchain (see
+      # MCPConfig$FunctionStep); ubuntu-latest ships only 25, so install 8 explicitly.
+      - name: Set up JDK 8 (unimined MCP step)
         uses: actions/setup-java@v4
         with:
-          distribution: temurin
+          distribution: zulu
           java-version: '8'
 
       - name: Set up JDK 25 (Gradle launcher)
         uses: actions/setup-java@v4
         with:
-          distribution: temurin
+          distribution: zulu
           java-version: '25'
 
       - name: Show toolchain
@@ -78,5 +78,10 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: shoulderfix-jar
-          path: build/libs/*.jar
+          # Only the runnable (SRG) jar: -dev / -sources / -javadoc are build by-products.
+          path: |
+            build/libs/*.jar
+            !build/libs/*-dev.jar
+            !build/libs/*-sources.jar
+            !build/libs/*-javadoc.jar
           if-no-files-found: warn

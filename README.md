@@ -39,8 +39,6 @@
 > **支持的版本**
 >
 > - ✅ **Outlands 2026-11-11 及以后**
-> - ✅ **Cleanroom 0.3.0 - 0.6.13**（未验证）
-> - ❌ **Cleanroom 0.7.0 及以后**
 
 ---
 
@@ -64,8 +62,7 @@
 > | 已知共存现象 | ⚠ 与 STPC 同开、镜头未回正时无法攻击 / 挖掘（回正后正常；STPC 侧现象，非本 mod 缺陷） |
 > | 与 stg（穿草攻击）共存 | ✅ 已实机验证（2026-12-25）：stg 本身与越肩视角不兼容，装上本 mod 后两者同时正常 |
 > | 代码审查 | ✅ 已做（2026-12-19，第二轮） |
-> | 适用版本 | Outlands 2026-11-11+ / Cleanroom 0.3.0 - 0.6.13（未验证） |
-> | 不支持 | Cleanroom 0.7.0+（不注入，不崩溃） |
+> | 适用版本 | Outlands 2026-11-11+ |
 >
 > **本 mod 由 AI 辅助开发。** 详见下方 [声明](#ai-assistance)。
 >
@@ -144,16 +141,13 @@ SwingThroughGrass 监听 `PlayerInteractEvent.LeftClickBlock`：点到没有碰�
 | 加载器 | 版本 | 状态 |
 |---|---|---|
 | **Outlands** | 2026-11-11 及以后 | ✅ 支持 |
-| **Cleanroom** | 0.3.0 - 0.6.13 | ✅ 支持（未验证） |
-| **Cleanroom** | 0.7.0 及以后 | ❌ 不注入 |
 
-Cleanroom 0.7.0（2026-10-13）重写了 mixin 加载路径与渲染栈，本 mod 依赖的注入点不再适用；同一时期 `module/cleanroom/` 部分改为 CleanroomMC License 1.0（source-available，非开源许可），详见上游仓库的 `RELICENSING.md`。
+Cleanroom 0.7.0（2026-10-13）重写了 mixin 加载路径与渲染栈，本 mod 依赖的注入点不再适用；同一时期 `module/cleanroom/` 部分改为 CleanroomMC License 1.0（source-available，非开源许可），详见上游仓库的 `RELICENSING.md`。不会支持 Cleanroom 0.7.0 以上，之后永远不会。
 
-**「未验证」是什么意思**：0.2.1 是在 Outlands userdev 上编译的，**没有在 Cleanroom 0.3.0 - 0.6.13 上实机跑过**；0.2.0 时代只核对过 jar 的外部引用面（25 条引用里 24 条能在 Outlands 的 `-srg.jar` 上解析）。所以 Cleanroom 这一行保留，但不再算已验证结论。
 
 **检测到不支持的加载器时不会崩溃。** 启动阶段会在日志里打印一段说明，然后不注入任何 mixin，游戏照常运行——功能不生效，但没有副作用。
 
-**版本范围是人工声明，代码不检查版本号。** 加载器检测只回答两个问题：是不是 Outlands、有没有 `MouseTurnEvent`（Cleanroom 0.7.0 新增的类）。它不比较版本号——表里的 `0.3.0 - 0.6.13` 和 `2026-11-11 及以后` 只是写明的适用范围，不是代码拦的门。
+**版本范围是人工声明，代码不检查版本号。** 加载器检测只回答两个问题：是不是 Outlands、有没有 `MouseTurnEvent` 这个类。它不比较版本号——表里的 `2026-11-11 及以后` 只是写明的适用范围，不是代码拦的门。
 
 ## 五、前置
 
@@ -164,7 +158,7 @@ Cleanroom 0.7.0（2026-10-13）重写了 mixin 加载路径与渲染栈，本 mo
 
 `dependencies` 里写的是精确版本（`reachfix@[1.1.3]`、`shouldersurfing@[2.9.6]`）。对不上 FML 会直接拦下并说明缺哪个，不会静默失效。
 
-**不需要 MixinBooter（Mixin 引导器）。** 本 mod 的 mixin 配置写在 `MANIFEST.MF` 的 `MixinConfigs` 里：Cleanroom 由自带的 cleanmix 读取，Outlands 由 Mixin 自己的 platform agent 读取。
+**不需要 MixinBooter（Mixin 引导器）。** 本 mod 的 mixin 配置写在 `MANIFEST.MF` 的 `MixinConfigs` 里，Outlands 由 Mixin 自己的 platform agent 读取。
 
 ## 六、安装
 
@@ -183,7 +177,7 @@ Cleanroom 0.7.0（2026-10-13）重写了 mixin 加载路径与渲染栈，本 mo
 | 只针对上面两个具体版本 | 换版本会被 FML 的 `dependencies` 检查拦住 |
 | 服务端 | **只装客户端**。mixin 挂在 `client` 段，专用服务器不会加载它 |
 | 服务端距离校验 | 没有验证。单人测试测不出这个 |
-| 普通 Forge 兼容性 | 未验证，只在 Cleanroom / Outlands userdev 上构建过 |
+| 普通 Forge 兼容性 | 未验证，只在 Outlands userdev 上构建过 |
 | 与 STPC 共存 | ⚠ STPC 平滑期间镜头未回正时，准星在目标上也全部无法攻击 / 挖掘；回正后正常。属于 STPC 与越肩视角叠加的共存现象，不是本 mod 的准星修复失效 |
 | 与 stg（穿草攻击）共存 | ✅ 已实机验证（2026-12-25）：stg 本身与越肩视角不兼容，装上本 mod 后「穿草攻击」与越肩视角同时正常 |
 | Gradle 的 FormatJ 检查 | 4 个文件格式不合规，构建时跳过了 |
@@ -197,9 +191,8 @@ Cleanroom 0.7.0（2026-10-13）重写了 mixin 加载路径与渲染栈，本 mo
 | `ShoulderFix loaded - Reach Fix and Shoulder Surfing both present` | 两个前置都在 |
 | `ShoulderFix: missing dependency -- ReachFix=false, ...` | 少装了东西，补丁不会工作 |
 | `ShoulderFix active - Reach Fix pointedObject intercepted ...` | **mixin 注入成功**，第一次走过修复逻辑时打一次 |
-| `[ShoulderFix] Cleanroom 0.7.0+ detected.` | 加载器不在支持范围，mixin 未注入，游戏正常运行 |
 
-最后那行一次都没出现、但前两行正常——说明注入点没匹配上，多半是 ReachFix 换了版本把方法名改了。
+如果第三行（`ShoulderFix active ...`）一次都没出现、但前两行正常——说明注入点没匹配上，多半是 ReachFix 换了版本把方法名改了。
 
 ## 八、构建
 
@@ -324,16 +317,13 @@ Entity raycasting reuses Reach Fix's `getInteractionBoundingBox` / `calculateInt
 | Loader | Version | Status |
 |---|---|---|
 | **Outlands** | 2026-11-11 and later | ✅ supported |
-| **Cleanroom** | 0.3.0 - 0.6.13 | ✅ supported (untested) |
-| **Cleanroom** | 0.7.0 and later | ❌ mixins not applied |
 
-Cleanroom 0.7.0 (2026-10-13) rewrote the mixin loading path and the rendering stack, so the injection point this mod relies on no longer lands. Around the same time the `module/cleanroom/` portion was relicensed under the CleanroomMC License 1.0 (source-available, not open source); see `RELICENSING.md` upstream.
+Cleanroom 0.7.0 (2026-10-13) rewrote the mixin loading path and the rendering stack, so the injection point this mod relies on no longer lands. Around the same time the `module/cleanroom/` portion was relicensed under the CleanroomMC License 1.0 (source-available, not open source); see `RELICENSING.md` upstream. Cleanroom 0.7.0 and later will not be supported — not now, never.
 
-**What "untested" means**: 0.2.1 was compiled against Outlands userdev and has **not** been run on Cleanroom 0.3.0 - 0.6.13. The 0.2.0 review only checked the jar's external references (24 of 25 resolve against Outlands' `-srg.jar`), so the Cleanroom row stays, but it is no longer a verified claim.
 
 **An unsupported loader does not crash.** A message is printed to the log during startup, no mixins are applied, and the game runs normally - the fix simply does not take effect.
 
-**The version ranges are a manual statement, not a code check.** The loader probe answers two questions only: is it Outlands, and does `MouseTurnEvent` (a Cleanroom 0.7.0 class) exist. It does not compare version numbers - the ranges above are the stated scope, not a gate.
+**The version ranges are a manual statement, not a code check.** The loader probe answers two questions only: is it Outlands, and does `MouseTurnEvent` exist. It does not compare version numbers - the range above is the stated scope, not a gate.
 
 ## 5. Requirements
 
@@ -344,7 +334,7 @@ Cleanroom 0.7.0 (2026-10-13) rewrote the mixin loading path and the rendering st
 
 The `dependencies` entry pins the exact versions (`reachfix@[1.1.3]`, `shouldersurfing@[2.9.6]`). A mismatch stops FML with a missing-mod error instead of failing silently.
 
-**MixinBooter is not required.** The mixin config is declared in `MANIFEST.MF` under `MixinConfigs`: Cleanroom reads it through its built-in cleanmix, Outlands through Mixin's own platform agent.
+**MixinBooter is not required.** The mixin config is declared in `MANIFEST.MF` under `MixinConfigs`, and Outlands reads it through Mixin's own platform agent.
 
 ## 6. Installation
 
@@ -364,7 +354,7 @@ No config file, no GUI, no keybind. It just works (confirmed on Outlands 0.13.2)
 | Version range | Other versions are blocked by FML's `dependencies` check |
 | Dedicated server | **Client only.** The mixin is listed under `client`, so a server never loads it |
 | Server-side distance checks | Unverified. Single-player testing cannot surface this |
-| Plain Forge compatibility | Unverified; only built on Cleanroom / Outlands userdev |
+| Plain Forge compatibility | Unverified; only built on Outlands userdev |
 | Coexisting with STPC | ⚠ While STPC is still smoothing (camera not settled), attacks/mining do not register even with the crosshair on the target; fine once it settles. A coexistence effect of STPC + shoulder view, not a failure of this mod's crosshair fix |
 | Coexisting with stg (SwingThroughGrass) | ✅ Verified in-game (2026-12-25): stg alone is incompatible with the shoulder view; with this mod installed both work together |
 | Gradle FormatJ check | 4 files were unformatted; the check is skipped in CI |
@@ -378,7 +368,6 @@ Search `logs/latest.log` for `ShoulderFix`:
 | `ShoulderFix loaded - Reach Fix and Shoulder Surfing both present` | both dependencies found |
 | `ShoulderFix: missing dependency -- ReachFix=false, ...` | something is missing; the patch cannot work |
 | `ShoulderFix active - Reach Fix pointedObject intercepted ...` | **the mixin applied**, logged once on first use |
-| `[ShoulderFix] Cleanroom 0.7.0+ detected.` | loader not supported; no mixins applied, game runs normally |
 
 If the first two lines are fine but the third never appears, the injection point did not match -- most likely a different Reach Fix version renamed the method.
 

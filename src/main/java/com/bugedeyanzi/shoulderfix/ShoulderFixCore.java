@@ -48,6 +48,9 @@ public final class ShoulderFixCore {
     /** Below this the camera is not offset, so we leave the original logic alone. */
     private static final double MIN_OFFSET = 0.05D;
 
+    /** SwingThroughGrass's own reach (LeftClickEventHandler#onLeftClick: blockReachDistance = 4.5F). */
+    private static final double STG_REACH = 4.5D;
+
     /**
      * One-shot flag. Reaching this code at all proves the mixin was applied --
      * with {@code require = 0} an injection failure is otherwise silent.
@@ -156,14 +159,21 @@ public final class ShoulderFixCore {
         RayTraceResult pointedEntity = EntityRayTrace.trace(
                 viewEntity, world, eye, start, end, partialTicks);
 
-        return pick(world, start, pointedBlock, pointedEntity, blockReach, entityReach, end);
+        return pick(world, eye, pointedBlock, pointedEntity, blockReach, entityReach, end);
     }
 
     /**
      * Same precedence rules as Reach Fix's {@code pointedObject}: nearer hit wins,
      * each still has to be inside its own reach budget.
+     *
+     * <p>Distances are measured from the eye, not from the offset ray origin:
+     * Reach Fix's budget (and its server-side range check) is an eye-centred
+     * radius, and Shoulder Surfing's own {@code traceEntities} compares
+     * {@code eyePosition.squareDistanceTo(hit)} too. Measuring from
+     * {@code start = eye + headOffset} would inflate the reach to
+     * sqrt(reach^2 + |headOffset|^2) (review F-01/F-02).
      */
-    private static RayTraceResult pick(World world, Vec3d start,
+    private static RayTraceResult pick(World world, Vec3d eye,
                                        @Nullable RayTraceResult block,
                                        @Nullable RayTraceResult entity,
                                        double blockReach, double entityReach,
@@ -177,16 +187,17 @@ public final class ShoulderFixCore {
         // and attacks the entity it finds. In shoulder view that eye-origin
         // ray is parallel to, but offset from, the crosshair ray, so STG's
         // own re-trace misses what the crosshair is on. Apply STG's rule to
-        // our camera ray instead: a NULL_AABB block never shields an entity
-        // that is within reach. When STG is not installed nothing changes.
+        // our shoulder ray instead: a NULL_AABB block never shields an entity
+        // that is inside STG's own 4.5 block reach (measured from the eye, as
+        // STG does). When STG is not installed nothing changes.
         if (hasBlock && hasEntity && stgLoaded() && isUncollidable(world, block)
-                && start.squareDistanceTo(entity.hitVec) < entityReach * entityReach) {
+                && eye.squareDistanceTo(entity.hitVec) < STG_REACH * STG_REACH) {
             return entity;
         }
 
         if (hasBlock && hasEntity) {
-            double distBlock = start.squareDistanceTo(block.hitVec);
-            double distEntity = start.squareDistanceTo(entity.hitVec);
+            double distBlock = eye.squareDistanceTo(block.hitVec);
+            double distEntity = eye.squareDistanceTo(entity.hitVec);
             if (distBlock < distEntity) {
                 if (distBlock < blockReach * blockReach) {
                     return block;
@@ -195,11 +206,11 @@ public final class ShoulderFixCore {
                 return entity;
             }
         } else if (hasBlock) {
-            if (start.squareDistanceTo(block.hitVec) < blockReach * blockReach) {
+            if (eye.squareDistanceTo(block.hitVec) < blockReach * blockReach) {
                 return block;
             }
         } else if (hasEntity) {
-            if (start.squareDistanceTo(entity.hitVec) < entityReach * entityReach) {
+            if (eye.squareDistanceTo(entity.hitVec) < entityReach * entityReach) {
                 return entity;
             }
         }
@@ -240,6 +251,30 @@ public final class ShoulderFixCore {
         }
         IBlockState state = world.getBlockState(pos).getActualState(world, pos);
         return state.getCollisionBoundingBox(world, pos) == Block.NULL_AABB;
+    }
+
+    /**
+     * Whether SwingThroughGrass's own {@code LeftClickBlock} handler must be
+     * skipped while the shoulder view decides the target (review G-01).
+     *
+     * <p>STG re-traces 4.5 blocks from the player's eye on both sides and
+     * attacks the first EntityLivingBase it finds. In shoulder view that ray
+     * is parallel to but offset from the crosshair ray, so whenever our pick
+     * falls back to a legal block (no in-reach entity on the crosshair ray)
+     * STG's handler would still hit whatever is on the eye ray instead. Same
+     * gate as {@link #doRecompute}: shoulder view on and crosshair not dynamic.
+     */
+    public static boolean shouldSuppressStg() {
+        Minecraft mc = Minecraft.getMinecraft();
+        if (mc == null || mc.player == null || mc.world == null) {
+            return false;
+        }
+        ShoulderInstance instance = ShoulderInstance.getInstance();
+        if (instance == null || !instance.doShoulderSurfing()) {
+            return false;
+        }
+        return Config.CLIENT != null && Config.CLIENT.getCrosshairType() != null
+                && !Config.CLIENT.getCrosshairType().isDynamic();
     }
 
     private ShoulderFixCore() {

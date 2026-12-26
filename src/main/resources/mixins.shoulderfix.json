@@ -6,7 +6,8 @@
   "plugin": "com.bugedeyanzi.shoulderfix.ShoulderFixMixinPlugin",
   "mixins": [],
   "client": [
-    "EntityRendererHookMixin"
+    "EntityRendererHookMixin",
+    "StgLeftClickMixin"
   ],
   "server": []
 }

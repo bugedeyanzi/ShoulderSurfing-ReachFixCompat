@@ -87,7 +87,30 @@ public final class ShoulderFixMixinPlugin implements IMixinConfigPlugin {
 
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
-        return supported == null || supported;
+        if (supported != null && !supported) {
+            return false;
+        }
+        // The STG compat mixin targets a class of SwingThroughGrass. Without
+        // that mod the target does not exist, so skip the mixin entirely.
+        if (mixinClassName.endsWith(".StgLeftClickMixin")) {
+            return isStgPresent();
+        }
+        return true;
+    }
+
+    private static Boolean stgPresent;
+
+    private static boolean isStgPresent() {
+        if (stgPresent == null) {
+            try {
+                Class.forName("com.exidex.stg.LeftClickEventHandler", false,
+                        ShoulderFixMixinPlugin.class.getClassLoader());
+                stgPresent = Boolean.TRUE;
+            } catch (Throwable ignored) {
+                stgPresent = Boolean.FALSE;
+            }
+        }
+        return stgPresent;
     }
 
     @Override

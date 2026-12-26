@@ -24,11 +24,11 @@ import net.minecraft.world.World;
  * camera appear to stand inside nearby entities and report them as pointed at
  * even when the crosshair is elsewhere.
  *
- * <p>The {@code hitVec} of both early-return results is {@code start}, not
- * {@code eye}, exactly as in the original. Using {@code eye} there would make
- * the resulting distance {@code |start - eye|} instead of {@code 0}, and with a
- * large shoulder offset that distance can exceed the entity reach budget --
- * silently dropping an entity that Reach Fix would have picked.
+ * <p>The {@code hitVec} of both early-return results is {@code eye}, exactly as
+ * in the original (Reach Fix had {@code start == eye}). With distances now
+ * measured from the eye (see {@code ShoulderFixCore.pick}) this gives the same
+ * distance {@code 0} the original produced; putting {@code start} there would
+ * charge the shoulder offset against the entity reach budget (review F-03).
  */
 final class EntityRayTrace {
 
@@ -60,14 +60,14 @@ final class EntityRayTrace {
 
             if (lowestRidingEntity == entity.getLowestRidingEntity() && !entity.canRiderInteract()) {
                 if (ReachFixConfig.getInstance().forceInteractionInsideVehicles && entityAabb.contains(eye)) {
-                    return new RayTraceResult(entity, start);
+                    return new RayTraceResult(entity, eye);
                 }
                 continue;
             }
 
             // "Camera inside the box" is judged from the eye, not from the offset origin.
             if (entityAabb.contains(eye)) {
-                return new RayTraceResult(entity, start);
+                return new RayTraceResult(entity, eye);
             }
 
             RayTraceResult intercept = entityAabb.calculateIntercept(start, end);
@@ -75,7 +75,7 @@ final class EntityRayTrace {
                 continue;
             }
 
-            double dist = start.squareDistanceTo(intercept.hitVec);
+            double dist = eye.squareDistanceTo(intercept.hitVec);
             if (dist < min) {
                 result = intercept;
                 pointedEntity = entity;

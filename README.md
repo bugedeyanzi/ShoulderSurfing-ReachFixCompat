@@ -206,9 +206,9 @@ Cleanroom 0.7.0（2026-10-13）重写了 mixin 加载路径与渲染栈，本 mo
 
 ## 九、许可证
 
-GPL-3.0。第三方依赖的许可声明见 [THIRD-PARTY.md](THIRD-PARTY.md)。
+0.2.5 起为 **MITNC-1.1**（MIT + No Capture License，源码可用、非 OSI 开源许可）。许可证全文见 [LICENSE](LICENSE)，SPDX 标识：`LicenseRef-MITNC-1.1`。0.2.4 及以前发布的版本仍为 GPL-3.0。第三方依赖的许可声明见 [THIRD-PARTY.md](THIRD-PARTY.md)。
 
-Reach Fix 与 Shoulder Surfing Reloaded 均为 MIT 许可，与 GPL-3.0 兼容。本项目包含 Reach Fix 一个私有方法的移植实现，已在 THIRD-PARTY.md 中明确标注。
+Reach Fix 与 Shoulder Surfing Reloaded 均为 MIT 许可。本项目包含 Reach Fix 一个私有方法的移植实现（`EntityRayTrace.java`），该文件按 MIT 许可，已在 THIRD-PARTY.md 中明确标注。
 
 ---
 
@@ -381,9 +381,9 @@ Output lands in `build/libs/`. Ship the jar **without** the `-mcp` / `-sources` 
 
 ## 9. License
 
-GPL-3.0. Third-party notices are in [THIRD-PARTY.md](THIRD-PARTY.md).
+From 0.2.5 onward this project is licensed under **MITNC-1.1** (MIT + No Capture License, source-available, not an OSI open source license). The full license text is in [LICENSE](LICENSE); SPDX identifier: `LicenseRef-MITNC-1.1`. Releases up to and including 0.2.4 remain under GPL-3.0. Third-party notices are in [THIRD-PARTY.md](THIRD-PARTY.md).
 
-Reach Fix and Shoulder Surfing Reloaded are both MIT-licensed, which is compatible with GPL-3.0. This project contains a port of one private method from Reach Fix, marked explicitly in THIRD-PARTY.md.
+Reach Fix and Shoulder Surfing Reloaded are both MIT-licensed. This project contains a port of one private method from Reach Fix (`EntityRayTrace.java`), which is under the MIT License, marked explicitly in THIRD-PARTY.md.
 
 ---
 

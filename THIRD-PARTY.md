@@ -1,5 +1,9 @@
 # Third-party notices
 
+This project is licensed under MITNC-1.1 from 0.2.5 onward (see
+[LICENSE](LICENSE)), except `EntityRayTrace.java`, which contains code ported
+from Reach Fix and remains under the MIT License (Copyright (c) 2021 Meldexun).
+
 This project compiles against two MIT-licensed mods. Neither jar is bundled
 into the built artifact: they are declared as `compileOnly` in `build.gradle`,
 so the output jar contains only this project's own classes.
